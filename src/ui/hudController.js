@@ -1,0 +1,131 @@
+/**
+ * G0355 – Melody Maze
+ * HUD & Dialog UI synchronization controller.
+ */
+
+import { GAME_STATES, NOTE_DEFS, RHYTHM_TYPES } from '../core/constants.js';
+
+export class HudController {
+  constructor() {
+    this.elLevelName = document.getElementById('hud-level-name');
+    this.elStageName = document.getElementById('hud-stage-name');
+    this.elBpm = document.getElementById('hud-bpm');
+    this.elSeqStatus = document.getElementById('hud-seq-status');
+    this.elCurrentNote = document.getElementById('hud-current-note');
+    this.elSlots = document.getElementById('hud-sequence-slots');
+    this.elAttempts = document.getElementById('hud-attempts');
+    this.elMistakes = document.getElementById('hud-mistakes');
+    this.elAccuracy = document.getElementById('hud-accuracy');
+    this.elScore = document.getElementById('hud-score');
+    this.elReplaysLeft = document.getElementById('hud-replays-left');
+    this.btnReplay = document.getElementById('btn-replay-seq');
+    this.elBeatCursor = document.getElementById('hud-beat-cursor');
+    this.elFragments = document.getElementById('hud-fragments');
+    this.elConduits = document.getElementById('hud-conduits');
+    this.elCombo = document.getElementById('hud-combo');
+    this.elPlaybackBanner = document.getElementById('playback-banner');
+    this.elPlaybackText = document.getElementById('playback-banner-text');
+
+    this.lastSlotSignature = '';
+  }
+
+  update(hud) {
+    if (!hud) return;
+
+    this.elLevelName.textContent = `Level ${hud.level.id}`;
+    this.elStageName.textContent = `${hud.stageName} (${hud.stageIndex + 1}/${hud.totalStages})`;
+    this.elBpm.textContent = `${hud.bpm} BPM`;
+
+    this.elAttempts.textContent = `${hud.attemptsLeft}/${hud.maxAttempts}`;
+    this.elMistakes.textContent = String(hud.mistakes);
+    this.elAccuracy.textContent = `${hud.accuracy}%`;
+    this.elScore.textContent = hud.score.toLocaleString();
+    this.elFragments.textContent = `Fragments: ${hud.fragmentsCollected}/${hud.totalFragments}`;
+    this.elCombo.textContent = `Combo: x${1 + Math.min(4, Math.floor(Math.max(0, hud.combo - 1) / 2)) * 0.25}`;
+
+    if (hud.totalConduits > 0) {
+      this.elConduits.hidden = false;
+      this.elConduits.textContent = `Conduits: ${hud.conduitsDone}/${hud.totalConduits}`;
+    } else {
+      this.elConduits.hidden = true;
+    }
+
+    this.elReplaysLeft.textContent = Number.isFinite(hud.replaysLeft) ? String(hud.replaysLeft) : '∞';
+    this.btnReplay.disabled = hud.state === GAME_STATES.PLAYBACK || hud.replaysLeft <= 0;
+
+    // Beat bar cursor sweep (0..102px)
+    this.elBeatCursor.style.transform = `translateX(${Math.round(hud.beatPhase * 102)}px)`;
+
+    const isPlayback = hud.state === GAME_STATES.PLAYBACK;
+    this.elPlaybackBanner.hidden = !isPlayback;
+
+    const stageCleared = hud.currentStep >= hud.sequence.steps.length;
+    if (isPlayback) {
+      this.elSeqStatus.textContent = 'Listening to Melody...';
+      const activeIdx = hud.activePlaybackNote?.index;
+      if (activeIdx !== undefined && hud.sequence.steps[activeIdx]) {
+        const def = NOTE_DEFS[hud.sequence.steps[activeIdx].note];
+        this.elCurrentNote.textContent = `Playing: ${def.glyph} ${def.label}`;
+        this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}`;
+      } else {
+        this.elCurrentNote.textContent = 'Listen...';
+        this.elPlaybackText.textContent = 'Listening to the Melody Sequence...';
+      }
+    } else if (stageCleared) {
+      this.elSeqStatus.textContent = 'Stage Harmonized!';
+      this.elCurrentNote.textContent = hud.stageIndex + 1 < hud.totalStages ? 'Reach Checkpoint ✦' : 'Reach Exit Crystal!';
+    } else {
+      const step = hud.sequence.steps[hud.currentStep];
+      const rBadge =
+        step.rhythm === 'fast'
+          ? RHYTHM_TYPES.FAST.label
+          : step.rhythm === 'hold'
+            ? RHYTHM_TYPES.HOLD.label
+            : RHYTHM_TYPES.STEADY.label;
+      this.elSeqStatus.textContent = `Step ${hud.currentStep + 1} / ${hud.sequence.steps.length}`;
+      if (hud.level.id === 1 && hud.stageIndex === 0) {
+        const def = NOTE_DEFS[step.note];
+        this.elCurrentNote.textContent = `Tutorial Target: ${def.glyph} ${def.label}`;
+      } else if (hud.level.rhythmStrict) {
+        this.elCurrentNote.textContent = `Rhythm: ${rBadge}`;
+      } else {
+        this.elCurrentNote.textContent = 'Choose Matching Path';
+      }
+    }
+
+    // Build / update sequence slots
+    const activePlayIdx = isPlayback && hud.activePlaybackNote ? hud.activePlaybackNote.index : -1;
+    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}`;
+    if (sig !== this.lastSlotSignature) {
+      this.lastSlotSignature = sig;
+      this.elSlots.innerHTML = '';
+
+      hud.sequence.steps.forEach((step, idx) => {
+        const li = document.createElement('li');
+        li.className = 'seq-slot';
+        const def = NOTE_DEFS[step.note];
+        const solved = idx < hud.currentStep;
+        const playingNow = isPlayback && idx === activePlayIdx;
+        const isCurrent = !isPlayback && idx === hud.currentStep;
+
+        if (solved) li.classList.add('is-solved');
+        if (playingNow) li.classList.add('is-playing');
+        if (isCurrent) li.classList.add('is-current');
+
+        if (solved || playingNow || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent)) {
+          li.textContent = `${def.glyph} ${def.label}`;
+          li.style.borderColor = solved ? '#34d399' : def.color;
+        } else {
+          const rhythmHint =
+            hud.level.rhythmStrict && step.rhythm !== 'steady'
+              ? step.rhythm === 'hold'
+                ? '━'
+                : '⚡'
+              : '';
+          li.textContent = `${idx + 1}${rhythmHint}`;
+        }
+        this.elSlots.appendChild(li);
+      });
+    }
+  }
+}

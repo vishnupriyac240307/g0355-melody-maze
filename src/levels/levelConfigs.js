@@ -1,0 +1,673 @@
+/**
+ * G0355 – Melody Maze
+ * Configurations and verified architectural blueprints for all 4 playable levels.
+ */
+
+export const LEVEL_CONFIGS = [
+  // =========================================================================
+  // LEVEL 1 – THE FIRST MELODY (Easy)
+  // =========================================================================
+  {
+    id: 1,
+    slug: 'first-melody',
+    title: 'Level 1: The First Melody',
+    subtitle: 'The Enchanted Music Garden',
+    difficulty: 'Easy',
+    theme: 'garden',
+    timbre: 'garden',
+    bpm: 84,
+    maxAttempts: 6,
+    replaysPerStage: Infinity,
+    rhythmStrict: false,
+    showNoteHintsInPlayback: true,
+    storyIntro:
+      'Enter the twilight gardens of Harmonia. Listen to the glowing melody, then walk the matching musical pathways to awaken the Garden Gates.',
+    tutorialSteps: [
+      {
+        title: '1. Listen & Remember',
+        body: 'The Garden plays a short sequence of notes. Watch the glowing sequence bar at the top and listen carefully.',
+      },
+      {
+        title: '2. Walk the Matching Path',
+        body: 'Move with WASD / Arrow Keys (or click/tap a tile). Step onto the Note Pad matching the next note in the melody.',
+      },
+      {
+        title: '3. Unlock Gates & Gather Fragments',
+        body: 'Correct notes unlock the Harmonic Gates ahead. Explore alcoves for glowing Sound Fragments and reach the Exit Shrine!',
+      },
+    ],
+    colors: {
+      bgTop: '#070a1b',
+      bgBottom: '#131036',
+      wallFill: '#1a1940',
+      wallTop: '#2d2966',
+      wallStroke: '#6366f1',
+      floorA: '#0d1532',
+      floorB: '#111b3e',
+      accent: '#38bdf8',
+      secondary: '#a855f7',
+    },
+    width: 29,
+    height: 17,
+    spawn: { x: 2, y: 8 },
+    checkpoints: [{ x: 15, y: 8, stageIndex: 1 }],
+    exit: { x: 19, y: 14 },
+    rooms: [
+      { x: 1, y: 7, w: 3, h: 3 },
+      { x: 14, y: 7, w: 3, h: 3 },
+      { x: 18, y: 13, w: 3, h: 3 },
+    ],
+    paths: [
+      // Stage 0
+      [[2, 8], [10, 8]],
+      [[5, 8], [5, 5]],
+      [[5, 8], [5, 11]],
+      [[5, 9], [3, 9]],
+      [[10, 8], [12, 8]],
+      [[10, 8], [10, 11]],
+      [[10, 10], [12, 10]],
+      [[10, 8], [10, 3], [17, 3]],
+      [[12, 3], [12, 1]],
+      [[15, 3], [15, 1]],
+      [[15, 3], [15, 8]],
+      // Stage 1
+      [[15, 8], [23, 8]],
+      [[18, 8], [18, 5]],
+      [[18, 8], [18, 10]],
+      [[23, 8], [24, 8]],
+      [[23, 8], [23, 10]],
+      [[23, 8], [23, 3], [27, 3]],
+      [[23, 4], [21, 4]],
+      [[26, 3], [26, 1]],
+      [[26, 3], [26, 12], [20, 12], [20, 14]],
+      [[26, 12], [27, 12]],
+      [[26, 12], [26, 14]],
+      [[26, 13], [27, 13]],
+    ],
+    voids: [],
+    fragments: [
+      { x: 3, y: 9 },
+      { x: 12, y: 10 },
+      { x: 12, y: 1 },
+      { x: 21, y: 4 },
+      { x: 27, y: 13 },
+    ],
+    barriers: [],
+    bridges: [],
+    platforms: [],
+    waveHazards: [],
+    conduits: [],
+    timedGates: [],
+    stages: [
+      {
+        id: 0,
+        name: 'Garden Entrance',
+        bpm: 84,
+        palette: ['C4', 'D4', 'E4'],
+        sequenceLength: 3,
+        allowedRhythms: ['steady'],
+        enableEcho: false,
+        enableBassLayer: false,
+        allowRests: false,
+      },
+      {
+        id: 1,
+        name: 'Moonlit Conservatory',
+        bpm: 88,
+        palette: ['C4', 'D4', 'E4', 'G4'],
+        sequenceLength: 4,
+        allowedRhythms: ['steady'],
+        enableEcho: false,
+        enableBassLayer: false,
+        allowRests: false,
+      },
+    ],
+    junctions: [
+      { stage: 0, step: 0, winner: { x: 7, y: 8 },  decoys: [{ x: 5, y: 5 }, { x: 5, y: 11 }],   gate: { x: 8, y: 8 } },
+      { stage: 0, step: 1, winner: { x: 10, y: 6 }, decoys: [{ x: 12, y: 8 }, { x: 10, y: 11 }], gate: { x: 10, y: 5 } },
+      { stage: 0, step: 2, winner: { x: 15, y: 5 }, decoys: [{ x: 15, y: 1 }, { x: 17, y: 3 }],  gate: { x: 15, y: 6 } },
+
+      { stage: 1, step: 0, winner: { x: 20, y: 8 },  decoys: [{ x: 18, y: 5 }, { x: 18, y: 10 }],  gate: { x: 21, y: 8 } },
+      { stage: 1, step: 1, winner: { x: 23, y: 6 },  decoys: [{ x: 24, y: 8 }, { x: 23, y: 10 }],  gate: { x: 23, y: 5 } },
+      { stage: 1, step: 2, winner: { x: 26, y: 5 },  decoys: [{ x: 26, y: 1 }, { x: 27, y: 3 }],   gate: { x: 26, y: 6 } },
+      { stage: 1, step: 3, winner: { x: 24, y: 12 }, decoys: [{ x: 27, y: 12 }, { x: 26, y: 14 }], gate: { x: 23, y: 12 } },
+    ],
+  },
+
+  // =========================================================================
+  // LEVEL 2 – THE ECHOING CORRIDORS (Medium)
+  // =========================================================================
+  {
+    id: 2,
+    slug: 'echoing-corridors',
+    title: 'Level 2: The Echoing Corridors',
+    subtitle: 'Subterranean Temple of Resonance',
+    difficulty: 'Medium',
+    theme: 'temple',
+    timbre: 'temple',
+    bpm: 100,
+    maxAttempts: 4,
+    replaysPerStage: 3,
+    rhythmStrict: false,
+    showNoteHintsInPlayback: true,
+    storyIntro:
+      'Descend into the subterranean resonance temple. Distinguish the true Temple Bell melody from hollow echoing decoys, slip past moving crystal barriers, and race through Timed Gates.',
+    tutorialSteps: [
+      {
+        title: 'Filter Out Hollow Echoes',
+        body: 'Faint reverberating echoes play between real notes. Follow only the bright Temple Bell melody!',
+      },
+      {
+        title: 'Crystal Barriers & Timed Gates',
+        body: 'Slip past sliding crystal barriers on the beat, and cross Timed Gates before their timer closes (step on the switch to reopen).',
+      },
+    ],
+    colors: {
+      bgTop: '#060814',
+      bgBottom: '#160d2c',
+      wallFill: '#1b1636',
+      wallTop: '#30245e',
+      wallStroke: '#c084fc',
+      floorA: '#0d1228',
+      floorB: '#121936',
+      accent: '#2dd4bf',
+      secondary: '#e879f9',
+    },
+    width: 35,
+    height: 21,
+    spawn: { x: 2, y: 10 },
+    checkpoints: [{ x: 16, y: 17, stageIndex: 1 }],
+    exit: { x: 13, y: 2 },
+    rooms: [
+      { x: 1, y: 9, w: 3, h: 3 },
+      { x: 15, y: 16, w: 3, h: 3 },
+      { x: 12, y: 1, w: 3, h: 3 },
+    ],
+    paths: [
+      // Stage 0 (5 junctions)
+      [[2, 10], [10, 10]],
+      [[5, 10], [5, 6]],
+      [[5, 8], [3, 8]],
+      [[5, 10], [5, 13]],
+      [[10, 10], [12, 10]],
+      [[9, 10], [9, 13]],
+      [[10, 10], [10, 13]],
+      [[10, 10], [10, 5], [19, 5]],
+      [[15, 5], [15, 4]],
+      [[15, 5], [15, 11], [13, 11]],
+      [[15, 9], [16, 9]],              // pocket for Barrier 0
+      [[15, 11], [15, 13]],
+      [[15, 11], [20, 11], [22, 11]],
+      [[20, 11], [20, 7]],
+      [[20, 9], [22, 9]],
+      [[20, 11], [20, 17], [16, 17]],
+      // Stage 1 (6 junctions)
+      [[16, 17], [25, 17]],
+      [[22, 17], [22, 19]],
+      [[25, 17], [25, 19]],
+      [[25, 17], [27, 17]],
+      [[25, 17], [25, 12], [23, 12]],
+      [[25, 12], [25, 10]],
+      [[25, 12], [30, 12], [32, 12]],
+      [[29, 12], [29, 14]],
+      [[30, 12], [30, 14]],
+      [[30, 12], [30, 7], [32, 7]],
+      [[30, 8], [31, 8]],              // pocket for Barrier 1
+      [[30, 7], [28, 7]],
+      [[30, 7], [30, 2], [14, 2]],
+      [[25, 2], [25, 1]],
+      [[25, 2], [25, 4]],
+      [[25, 3], [27, 3]],
+      [[20, 2], [20, 1]],
+      [[20, 2], [20, 5]],
+    ],
+    voids: [],
+    fragments: [
+      { x: 3, y: 8 },
+      { x: 9, y: 13 },
+      { x: 22, y: 9 },
+      { x: 22, y: 19 },
+      { x: 29, y: 14 },
+      { x: 27, y: 3 },
+    ],
+    barriers: [
+      { x: 15, y: 9, restX: 16, restY: 9, periodBeats: 4, closedRatio: 0.45, phase: 0 },
+      { x: 30, y: 8, restX: 31, restY: 8, periodBeats: 4, closedRatio: 0.45, phase: 0.5 },
+    ],
+    bridges: [],
+    platforms: [],
+    waveHazards: [],
+    conduits: [],
+    timedGates: [
+      { switchX: 18, switchY: 17, gateX: 23, gateY: 17, durationSec: 12 },
+    ],
+    stages: [
+      {
+        id: 0,
+        name: 'Hall of Whispers',
+        bpm: 96,
+        palette: ['D4', 'E4', 'F4', 'A4'],
+        sequenceLength: 5,
+        allowedRhythms: ['steady', 'hold'],
+        enableEcho: true,
+        enableBassLayer: false,
+        allowRests: false,
+      },
+      {
+        id: 1,
+        name: 'Chronos Sanctuary',
+        bpm: 104,
+        palette: ['D4', 'E4', 'F4', 'A4', 'C5'],
+        sequenceLength: 6,
+        allowedRhythms: ['steady', 'hold'],
+        enableEcho: true,
+        enableBassLayer: false,
+        allowRests: false,
+      },
+    ],
+    junctions: [
+      { stage: 0, step: 0, winner: { x: 7, y: 10 },  decoys: [{ x: 5, y: 6 }, { x: 5, y: 13 }],   gate: { x: 8, y: 10 } },
+      { stage: 0, step: 1, winner: { x: 10, y: 7 },  decoys: [{ x: 12, y: 10 }, { x: 10, y: 13 }], gate: { x: 10, y: 6 } },
+      { stage: 0, step: 2, winner: { x: 15, y: 7 },  decoys: [{ x: 15, y: 4 }, { x: 17, y: 5 }],  gate: { x: 15, y: 8 } },
+      { stage: 0, step: 3, winner: { x: 17, y: 11 }, decoys: [{ x: 13, y: 11 }, { x: 15, y: 13 }], gate: { x: 18, y: 11 } },
+      { stage: 0, step: 4, winner: { x: 20, y: 13 }, decoys: [{ x: 20, y: 7 }, { x: 22, y: 11 }],  gate: { x: 20, y: 14 } },
+
+      { stage: 1, step: 0, winner: { x: 25, y: 15 }, decoys: [{ x: 25, y: 19 }, { x: 27, y: 17 }], gate: { x: 25, y: 14 } },
+      { stage: 1, step: 1, winner: { x: 27, y: 12 }, decoys: [{ x: 23, y: 12 }, { x: 25, y: 10 }], gate: { x: 28, y: 12 } },
+      { stage: 1, step: 2, winner: { x: 30, y: 10 }, decoys: [{ x: 30, y: 14 }, { x: 32, y: 12 }], gate: { x: 30, y: 9 } },
+      { stage: 1, step: 3, winner: { x: 30, y: 5 },  decoys: [{ x: 28, y: 7 }, { x: 32, y: 7 }],  gate: { x: 30, y: 4 } },
+      { stage: 1, step: 4, winner: { x: 23, y: 2 },  decoys: [{ x: 25, y: 1 }, { x: 25, y: 4 }],  gate: { x: 22, y: 2 } },
+      { stage: 1, step: 5, winner: { x: 18, y: 2 },  decoys: [{ x: 20, y: 1 }, { x: 20, y: 5 }],  gate: { x: 17, y: 2 } },
+    ],
+  },
+
+  // =========================================================================
+  // LEVEL 3 – THE RHYTHM LABYRINTH (Hard)
+  // =========================================================================
+  {
+    id: 3,
+    slug: 'rhythm-labyrinth',
+    title: 'Level 3: The Rhythm Labyrinth',
+    subtitle: 'Astral Sound-Wave Dimension',
+    difficulty: 'Hard',
+    theme: 'labyrinth',
+    timbre: 'labyrinth',
+    bpm: 112,
+    maxAttempts: 3,
+    replaysPerStage: 2,
+    rhythmStrict: true,
+    showNoteHintsInPlayback: true,
+    storyIntro:
+      'Enter the cyber-astral Rhythm Labyrinth. Match both note pitch and rhythm patterns as the tempo accelerates, cross temporary Beat Bridges, ride moving platforms, and power twin Conduits.',
+    tutorialSteps: [
+      {
+        title: 'Match Rhythm & Tempo',
+        body: 'Quick (⚡), Steady (●), and Hold (━) notes require rhythmic timing! Step onto Note Pads when the beat ring pulses, and stay on Hold pads for 2 beats.',
+      },
+      {
+        title: 'Beat Bridges, Platforms & Conduits',
+        body: 'Cross Beat Bridges while solid, ride gliding Platforms over chasms, avoid Wave Sweepers, and activate both Conduits to unlock the Exit!',
+      },
+    ],
+    colors: {
+      bgTop: '#040817',
+      bgBottom: '#13072b',
+      wallFill: '#12183b',
+      wallTop: '#232e6e',
+      wallStroke: '#22d3ee',
+      floorA: '#091024',
+      floorB: '#0c1530',
+      accent: '#22d3ee',
+      secondary: '#f43f5e',
+    },
+    width: 39,
+    height: 25,
+    spawn: { x: 2, y: 11 },
+    checkpoints: [{ x: 19, y: 20, stageIndex: 1 }],
+    exit: { x: 35, y: 3 },
+    rooms: [
+      { x: 1, y: 10, w: 3, h: 3 },
+      { x: 18, y: 19, w: 3, h: 3 },
+      { x: 34, y: 2, w: 3, h: 3 },
+    ],
+    paths: [
+      // Stage 0 (7 junctions)
+      [[2, 11], [10, 11]],
+      [[5, 11], [5, 7]],
+      [[5, 9], [3, 9]],
+      [[5, 11], [5, 14]],
+      [[10, 11], [12, 11]],
+      [[10, 11], [10, 14]],
+      [[10, 12], [12, 12]],
+      [[10, 11], [10, 3], [19, 3]],
+      [[17, 3], [17, 2]],
+      [[15, 3], [15, 1]],
+      [[15, 3], [15, 9], [22, 9]],  // Beat bridge across x=16..18, y=9
+      [[20, 9], [20, 7]],
+      [[20, 9], [20, 15], [22, 15]],
+      [[20, 15], [20, 17]],
+      [[20, 15], [13, 15]],
+      [[14, 15], [14, 17]],
+      [[15, 15], [15, 13]],
+      [[15, 15], [15, 21]],
+      [[15, 20], [13, 20]],
+      [[15, 20], [19, 20]],
+      // Stage 1 (8 junctions) -> Moving Platform over x=22..25, y=20
+      [[19, 20], [21, 20]],
+      [[26, 20], [31, 20]],
+      [[29, 20], [29, 21]],
+      [[27, 20], [27, 22]],
+      [[27, 20], [27, 10], [25, 10]],
+      [[27, 15], [25, 15]],
+      [[27, 15], [29, 15]],
+      [[27, 10], [27, 8]],
+      [[27, 10], [31, 10], [31, 17]],
+      [[31, 10], [31, 9]],
+      [[31, 10], [33, 10]],
+      [[31, 15], [35, 15], [35, 17]], // Conduit 1 at (35,17)
+      [[35, 15], [35, 7], [30, 7]],
+      [[35, 12], [36, 12]],
+      [[35, 12], [33, 12]],
+      [[35, 7], [37, 7]],
+      [[37, 7], [37, 6]],
+      [[37, 7], [37, 8]],
+      [[35, 7], [35, 6]],
+      [[30, 7], [30, 1]],             // Beat bridge at (30,5..6)
+      [[30, 3], [27, 3]],             // Conduit 2 at (27,3)
+      [[28, 3], [28, 1]],             // Decoy 14b at (28,1)
+      [[30, 3], [35, 3]],             // Win14 -> Gate14 -> Exit (35,3)
+    ],
+    voids: [
+      { x: 16, y: 8, w: 3, h: 3 },    // Stage 0 Beat Bridge chasm
+      { x: 22, y: 19, w: 4, h: 3 },   // Stage 1 Moving Platform chasm
+      { x: 29, y: 5, w: 3, h: 2 },    // Stage 1 Finale Beat Bridge chasm
+    ],
+    fragments: [
+      { x: 3, y: 9 },
+      { x: 12, y: 12 },
+      { x: 19, y: 3 },
+      { x: 14, y: 17 },
+      { x: 31, y: 20 },
+      { x: 37, y: 8 },
+    ],
+    barriers: [
+      { x: 10, y: 5, restX: 11, restY: 5, periodBeats: 4, closedRatio: 0.4, phase: 0 },
+    ],
+    bridges: [
+      { x: 16, y: 9, periodBeats: 4, onRatio: 0.65, phase: 0 },
+      { x: 17, y: 9, periodBeats: 4, onRatio: 0.65, phase: 0 },
+      { x: 18, y: 9, periodBeats: 4, onRatio: 0.65, phase: 0 },
+      { x: 30, y: 5, periodBeats: 4, onRatio: 0.65, phase: 0.25 },
+      { x: 30, y: 6, periodBeats: 4, onRatio: 0.65, phase: 0.25 },
+    ],
+    platforms: [
+      { startX: 22, startY: 20, endX: 25, endY: 20, periodBeats: 8, phase: 0 },
+    ],
+    waveHazards: [
+      { x: 20, y: 13, radius: 1.35, periodBeats: 4, phase: 0 },
+      { x: 27, y: 16, radius: 1.35, periodBeats: 4, phase: 0.5 },
+    ],
+    conduits: [
+      { x: 35, y: 17, id: 'conduit-alpha', label: 'Alpha Conduit' },
+      { x: 27, y: 3,  id: 'conduit-omega', label: 'Omega Conduit' },
+    ],
+    timedGates: [],
+    stages: [
+      {
+        id: 0,
+        name: 'Pulse Grid Sector',
+        bpm: 112,
+        palette: ['E4', 'Fs4', 'Gs4', 'B4', 'Cs5'],
+        sequenceLength: 7,
+        allowedRhythms: ['fast', 'steady', 'hold'],
+        enableEcho: false,
+        enableBassLayer: false,
+        allowRests: true,
+      },
+      {
+        id: 1,
+        name: 'Hyperwave Core',
+        bpm: 130,
+        palette: ['E4', 'Fs4', 'Gs4', 'B4', 'Cs5', 'E5'],
+        sequenceLength: 8,
+        allowedRhythms: ['fast', 'steady', 'hold'],
+        enableEcho: false,
+        enableBassLayer: false,
+        allowRests: true,
+      },
+    ],
+    junctions: [
+      // Stage 0 (7)
+      { stage: 0, step: 0, winner: { x: 7, y: 11 },  decoys: [{ x: 5, y: 7 }, { x: 5, y: 14 }],   gate: { x: 8, y: 11 } },
+      { stage: 0, step: 1, winner: { x: 10, y: 8 },  decoys: [{ x: 12, y: 11 }, { x: 10, y: 14 }], gate: { x: 10, y: 7 } },
+      { stage: 0, step: 2, winner: { x: 15, y: 5 },  decoys: [{ x: 15, y: 1 }, { x: 17, y: 2 }],  gate: { x: 15, y: 6 } },
+      { stage: 0, step: 3, winner: { x: 20, y: 11 }, decoys: [{ x: 22, y: 9 }, { x: 20, y: 7 }],   gate: { x: 20, y: 12 } },
+      { stage: 0, step: 4, winner: { x: 18, y: 15 }, decoys: [{ x: 22, y: 15 }, { x: 20, y: 17 }], gate: { x: 17, y: 15 } },
+      { stage: 0, step: 5, winner: { x: 15, y: 17 }, decoys: [{ x: 15, y: 13 }, { x: 13, y: 15 }], gate: { x: 15, y: 18 } },
+      { stage: 0, step: 6, winner: { x: 16, y: 20 }, decoys: [{ x: 13, y: 20 }, { x: 15, y: 21 }], gate: { x: 17, y: 20 } },
+
+      // Stage 1 (8)
+      { stage: 1, step: 0, winner: { x: 27, y: 18 }, decoys: [{ x: 27, y: 22 }, { x: 29, y: 21 }], gate: { x: 27, y: 17 } },
+      { stage: 1, step: 1, winner: { x: 27, y: 13 }, decoys: [{ x: 25, y: 15 }, { x: 29, y: 15 }], gate: { x: 27, y: 12 } },
+      { stage: 1, step: 2, winner: { x: 29, y: 10 }, decoys: [{ x: 25, y: 10 }, { x: 27, y: 8 }],  gate: { x: 30, y: 10 } },
+      { stage: 1, step: 3, winner: { x: 31, y: 12 }, decoys: [{ x: 31, y: 9 }, { x: 33, y: 10 }],  gate: { x: 31, y: 13 } },
+      { stage: 1, step: 4, winner: { x: 33, y: 15 }, decoys: [{ x: 31, y: 17 }],                  gate: { x: 34, y: 15 } },
+      { stage: 1, step: 5, winner: { x: 35, y: 10 }, decoys: [{ x: 33, y: 12 }, { x: 36, y: 12 }], gate: { x: 35, y: 9 } },
+      { stage: 1, step: 6, winner: { x: 33, y: 7 },  decoys: [{ x: 37, y: 6 }, { x: 35, y: 6 }],   gate: { x: 32, y: 7 } },
+      { stage: 1, step: 7, winner: { x: 32, y: 3 },  decoys: [{ x: 30, y: 1 }, { x: 28, y: 1 }],   gate: { x: 33, y: 3 }, requiresConduits: true },
+    ],
+  },
+
+  // =========================================================================
+  // LEVEL 4 – THE HEART OF HARMONIA (Expert / Final Stage)
+  // =========================================================================
+  {
+    id: 4,
+    slug: 'heart-of-harmonia',
+    title: 'Level 4: The Heart of Harmonia',
+    subtitle: 'The Central Harmony Crystal',
+    difficulty: 'Expert',
+    theme: 'harmonia',
+    timbre: 'harmonia',
+    bpm: 114,
+    maxAttempts: 3,
+    replaysPerStage: 2,
+    rhythmStrict: true,
+    showNoteHintsInPlayback: true,
+    storyIntro:
+      'Reach the Heart of Harmonia. Track the Lead Melody above deep counter-harmony layers, filter out echoes, survive accelerating tempos, and restore the Central Harmony Crystal!',
+    tutorialSteps: [
+      {
+        title: 'Dual-Layer Harmony',
+        body: 'Deep Bass Harmony plays beneath the bright Lead Melody. Focus on the high Golden/Cyan Lead notes!',
+      },
+      {
+        title: 'Restore the Harmony Crystal',
+        body: 'Navigate all three interconnected Sanctum sectors, energize both Guardian Conduits, and complete the Grand Finale sequence!',
+      },
+    ],
+    colors: {
+      bgTop: '#080518',
+      bgBottom: '#1c0a38',
+      wallFill: '#201345',
+      wallTop: '#3b2478',
+      wallStroke: '#facc15',
+      floorA: '#100c29',
+      floorB: '#161138',
+      accent: '#facc15',
+      secondary: '#ec4899',
+    },
+    width: 41,
+    height: 25,
+    spawn: { x: 2, y: 12 },
+    checkpoints: [
+      { x: 14, y: 20, stageIndex: 1 },
+      { x: 26, y: 4,  stageIndex: 2 },
+    ],
+    exit: { x: 37, y: 12 },
+    rooms: [
+      { x: 1, y: 11, w: 3, h: 3 },
+      { x: 13, y: 19, w: 3, h: 3 },
+      { x: 25, y: 3, w: 3, h: 3 },
+      { x: 35, y: 10, w: 5, h: 5 }, // Grand Harmony Crystal Sanctum
+    ],
+    paths: [
+      // Sector 0 (Stage 0: 5 junctions, x=1..15)
+      [[2, 12], [9, 12]],
+      [[5, 12], [5, 8]],
+      [[5, 10], [3, 10]],
+      [[5, 12], [5, 15]],
+      [[9, 12], [11, 12]],
+      [[9, 12], [9, 15]],
+      [[9, 13], [11, 13]],
+      [[9, 12], [9, 3], [14, 3]],
+      [[9, 5], [10, 5]],              // pocket Barrier 0
+      [[12, 3], [12, 1]],
+      [[12, 3], [14, 3], [14, 10]],
+      [[14, 6], [16, 6]],
+      [[14, 10], [12, 10]],
+      [[14, 10], [16, 10]],
+      [[14, 10], [14, 20]],
+      [[14, 15], [12, 15], [12, 17]],
+      [[14, 15], [16, 15]],
+
+      // Sector 1 (Stage 1: 6 junctions, x=14..26) -> Moving Platform over x=17..20, y=20!
+      [[14, 20], [16, 20]],
+      [[21, 20], [24, 20]],
+      [[24, 20], [24, 21]],
+      [[22, 20], [22, 22]],
+      [[22, 20], [22, 15], [24, 15]],
+      [[22, 15], [22, 13]],
+      [[22, 15], [18, 15], [18, 7], [22, 7], [22, 10], [28, 10]],
+      [[28, 10], [28, 11]],
+      [[28, 10], [28, 9]],
+      [[18, 11], [16, 11]],
+      [[18, 7], [18, 5]],
+      [[22, 7], [24, 7]],
+      [[22, 10], [20, 10]],
+      [[26, 10], [26, 13]],
+      [[26, 10], [26, 4]],            // Beat Bridge at (26, 7..8)
+
+      // Sector 2 (Stage 2: 8 junctions, x=26..39)
+      [[26, 4], [32, 4], [32, 22], [37, 22], [37, 12]],
+      [[28, 4], [28, 1]],
+      [[28, 4], [28, 6]],
+      [[32, 4], [34, 4]],
+      [[32, 4], [32, 1]],
+      [[32, 8], [30, 8]],
+      [[32, 8], [34, 8]],
+      [[32, 12], [29, 12]],           // Conduit 1 at (29,12)
+      [[30, 12], [30, 13]],           // Decoy S2#3 safely on side fork
+      [[32, 12], [33, 12]],
+      [[32, 17], [30, 17]],
+      [[32, 17], [34, 17]],
+      [[34, 17], [34, 16]],
+      [[34, 17], [34, 18]],
+      [[32, 22], [30, 22]],
+      [[32, 22], [32, 23]],
+      [[37, 22], [39, 22]],
+      [[37, 19], [39, 19]],
+      [[39, 19], [39, 18]],
+      [[39, 19], [39, 20]],
+      [[37, 19], [35, 19]],           // Conduit 2 at (35,19)
+      [[37, 17], [38, 17]],           // pocket Barrier 1
+    ],
+    voids: [
+      { x: 17, y: 19, w: 4, h: 3 },   // Stage 1 Moving Platform chasm
+      { x: 25, y: 7,  w: 3, h: 2 },   // Stage 1->2 Beat Bridge chasm
+    ],
+    fragments: [
+      { x: 3, y: 10 },
+      { x: 11, y: 13 },
+      { x: 12, y: 17 },
+      { x: 24, y: 20 },
+      { x: 28, y: 9 },
+      { x: 34, y: 18 },
+      { x: 39, y: 20 },
+    ],
+    barriers: [
+      { x: 9, y: 5, restX: 10, restY: 5, periodBeats: 4, closedRatio: 0.42, phase: 0 },
+      { x: 37, y: 17, restX: 38, restY: 17, periodBeats: 4, closedRatio: 0.42, phase: 0.5 },
+    ],
+    bridges: [
+      { x: 26, y: 7, periodBeats: 4, onRatio: 0.65, phase: 0 },
+      { x: 26, y: 8, periodBeats: 4, onRatio: 0.65, phase: 0 },
+    ],
+    platforms: [
+      { startX: 17, startY: 20, endX: 20, endY: 20, periodBeats: 8, phase: 0 },
+    ],
+    waveHazards: [
+      { x: 14, y: 12, radius: 1.35, periodBeats: 4, phase: 0 },
+      { x: 18, y: 11, radius: 1.35, periodBeats: 4, phase: 0.5 },
+      { x: 32, y: 14, radius: 1.35, periodBeats: 4, phase: 0.25 },
+    ],
+    conduits: [
+      { x: 29, y: 12, id: 'conduit-sol',  label: 'Solar Conduit' },
+      { x: 35, y: 19, id: 'conduit-luna', label: 'Lunar Conduit' },
+    ],
+    timedGates: [
+      { switchX: 27, switchY: 4, gateX: 30, gateY: 4, durationSec: 13 },
+    ],
+    stages: [
+      {
+        id: 0,
+        name: 'Outer Harmonic Ring',
+        bpm: 114,
+        palette: ['C4', 'D4', 'Eb4', 'G4', 'Ab4'],
+        sequenceLength: 5,
+        allowedRhythms: ['steady', 'hold'],
+        enableEcho: false,
+        enableBassLayer: true,
+        allowRests: false,
+      },
+      {
+        id: 1,
+        name: 'Astral Resonator',
+        bpm: 132,
+        palette: ['C4', 'D4', 'Eb4', 'G4', 'Ab4', 'Bb4'],
+        sequenceLength: 6,
+        allowedRhythms: ['fast', 'steady', 'hold'],
+        enableEcho: true,
+        enableBassLayer: false,
+        allowRests: true,
+      },
+      {
+        id: 2,
+        name: 'Heart of Harmonia',
+        bpm: 108,
+        palette: ['C4', 'D4', 'E4', 'G4', 'A4', 'B4', 'C5', 'D5'],
+        sequenceLength: 8,
+        allowedRhythms: ['fast', 'steady', 'hold'],
+        enableEcho: true,
+        enableBassLayer: true,
+        allowRests: true,
+      },
+    ],
+    junctions: [
+      // Stage 0 (5 junctions)
+      { stage: 0, step: 0, winner: { x: 7, y: 12 },  decoys: [{ x: 5, y: 8 }, { x: 5, y: 15 }],   gate: { x: 8, y: 12 } },
+      { stage: 0, step: 1, winner: { x: 9, y: 9 },   decoys: [{ x: 11, y: 12 }, { x: 9, y: 15 }],  gate: { x: 9, y: 8 } },
+      { stage: 0, step: 2, winner: { x: 14, y: 4 },  decoys: [{ x: 12, y: 1 }],                   gate: { x: 14, y: 5 } },
+      { stage: 0, step: 3, winner: { x: 14, y: 8 },  decoys: [{ x: 16, y: 6 }],                   gate: { x: 14, y: 9 } },
+      { stage: 0, step: 4, winner: { x: 14, y: 17 }, decoys: [{ x: 12, y: 10 }, { x: 16, y: 15 }], gate: { x: 14, y: 18 } },
+
+      // Stage 1 (6 junctions)
+      { stage: 1, step: 0, winner: { x: 22, y: 18 }, decoys: [{ x: 22, y: 22 }, { x: 24, y: 21 }], gate: { x: 22, y: 17 } },
+      { stage: 1, step: 1, winner: { x: 20, y: 15 }, decoys: [{ x: 24, y: 15 }, { x: 22, y: 13 }], gate: { x: 19, y: 15 } },
+      { stage: 1, step: 2, winner: { x: 18, y: 9 },  decoys: [{ x: 16, y: 11 }],                  gate: { x: 18, y: 8 } },
+      { stage: 1, step: 3, winner: { x: 20, y: 7 },  decoys: [{ x: 18, y: 5 }],                   gate: { x: 21, y: 7 } },
+      { stage: 1, step: 4, winner: { x: 24, y: 10 }, decoys: [{ x: 20, y: 10 }, { x: 24, y: 7 }],  gate: { x: 25, y: 10 } },
+      { stage: 1, step: 5, winner: { x: 26, y: 9 },  decoys: [{ x: 26, y: 13 }, { x: 28, y: 11 }], gate: { x: 26, y: 6 } },
+
+      // Stage 2 (8 junctions)
+      { stage: 2, step: 0, winner: { x: 28, y: 4 },  decoys: [{ x: 28, y: 1 }, { x: 28, y: 6 }],   gate: { x: 29, y: 4 } },
+      { stage: 2, step: 1, winner: { x: 32, y: 5 },  decoys: [{ x: 32, y: 1 }, { x: 34, y: 4 }],   gate: { x: 32, y: 6 } },
+      { stage: 2, step: 2, winner: { x: 32, y: 10 }, decoys: [{ x: 30, y: 8 }, { x: 34, y: 8 }],   gate: { x: 32, y: 11 } },
+      { stage: 2, step: 3, winner: { x: 32, y: 15 }, decoys: [{ x: 30, y: 13 }, { x: 33, y: 12 }], gate: { x: 32, y: 16 } },
+      { stage: 2, step: 4, winner: { x: 32, y: 19 }, decoys: [{ x: 30, y: 17 }, { x: 34, y: 16 }], gate: { x: 32, y: 20 } },
+      { stage: 2, step: 5, winner: { x: 34, y: 22 }, decoys: [{ x: 30, y: 22 }, { x: 32, y: 23 }], gate: { x: 35, y: 22 } },
+      { stage: 2, step: 6, winner: { x: 37, y: 20 }, decoys: [{ x: 39, y: 22 }],                  gate: { x: 37, y: 18 } },
+      { stage: 2, step: 7, winner: { x: 37, y: 16 }, decoys: [{ x: 39, y: 18 }],                  gate: { x: 37, y: 15 }, requiresConduits: true },
+    ],
+  },
+];

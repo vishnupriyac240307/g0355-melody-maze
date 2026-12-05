@@ -1,0 +1,106 @@
+# G0355 – Melody Maze
+
+A complete, original 2D top-down rhythm puzzle adventure built from scratch with **HTML5**, **CSS3**, **JavaScript (ES Modules)**, **HTML5 Canvas**, and the **Web Audio API**.
+
+In the magical world of **Harmonia**, the ancient musical pathways have fallen out of tune. As the **Melody Explorer**, you must listen carefully to procedurally generated musical sequences, distinguish lead melodies from hollow echoes and counter-harmonies, match rhythmic timing, and physically navigate four enchanted musical labyrinths to restore the Central Harmony Crystal.
+
+---
+
+## Core Features
+
+- **Real-Time Web Audio Synthesizer & Scheduler**: Generates original polyphonic instrument tones (`garden` harp/celesta, `temple` marimba/bell, `labyrinth` synth lead, `harmonia` symphonic choir), ambient background music, stereo feedback reverb, echo distractors, bass harmony layers, and synchronized SFX with zero external copyrighted audio files.
+- **Music-Driven Maze Gameplay**: Every generated musical sequence maps 1:1 onto branching physical maze corridors, glowing Note Pads, and locked Harmonic Gates. Stepping on the right note unlocks the pathway ahead; wrong choices trigger discordant warnings, penalties, or traps.
+- **Rhythm & Timing Recognition**: Supports `Quick (♪)`, `Steady (♩)`, and `Hold (𝅗𝅥)` notes with a live BPM beat clock, shrinking visual pulse rings, and fair timing tolerance windows (`PERFECT` / `GOOD`).
+- **Melody Explorer Character**: Custom Canvas character with 7 animation states (`idle`, `walk`, `run`, `select`, `celebrate`, `error`, `victory`), smooth corner-assisted collision, and click/tap A* pathfinding.
+- **Complete Progression & Persistence**: Combo multipliers, rhythm accuracy tracking, collectible Sound Fragments, 1–3 star level ratings, and local best-score saving.
+- **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
+
+---
+
+## The Four Playable Levels
+
+1. **Level 1 – The First Melody (Easy)**
+   - *Environment*: Enchanted twilight music garden with blue/violet bioluminescence.
+   - *Mechanics*: Interactive guided tutorial, 3–4 note pentatonic sequences (`84–88 BPM`), unlimited replays, generous attempts.
+2. **Level 2 – The Echoing Corridors (Medium)**
+   - *Environment*: Subterranean resonance temple with carved stone & crystal pillars.
+   - *Mechanics*: 5–6 note Dorian sequences (`96–104 BPM`), misleading hollow echo distractors, moving crystal barriers, Timed Harmony Gates, and limited replays.
+3. **Level 3 – The Rhythm Labyrinth (Hard)**
+   - *Environment*: Cyber-astral dimension with neon circuits and sound-wave sweepers.
+   - *Mechanics*: 7–8 note sequences with shifting tempos (`112 → 130 BPM`), strict rhythm matching (`Quick`, `Steady`, `Hold` + rests), temporary Beat Bridges, gliding Moving Platforms, rotating Sonic Wave hazards, and dual Harmonic Conduits.
+4. **Level 4 – The Heart of Harmonia (Expert / Final Stage)**
+   - *Environment*: Grand cosmic palace housing the Central Harmony Crystal.
+   - *Mechanics*: 3 interconnected sectors (`114 → 132 → 108 BPM`), dual-layer Lead + Bass harmonies, echo distractors, moving barriers, beat bridges, moving platforms, wave sweepers, twin Guardian Conduits, and a choreographed **Harmonia Restoration Victory Sequence**.
+
+---
+
+## Gameplay Controls
+
+| Input | Action |
+| :--- | :--- |
+| `W A S D` or `Arrow Keys` | Move the Melody Explorer |
+| `Shift` (hold) | Run faster |
+| `Space` | Pulse / Trigger active Note Pad |
+| `Left Click / Tap` on Maze | Pathfind & walk to tile (click current tile to Pulse) |
+| `R` | Replay current stage melody (when replays remain) |
+| `P` or `Esc` | Pause / Resume game |
+| On-Screen D-Pad | Touch movement, Run toggle, and Pulse button |
+
+---
+
+## Project Structure
+
+```text
+g0355-melody-maze/
+├── index.html                 # Semantic HTML5 shell, HUD, native <dialog> modals, touch controls
+├── package.json               # ES module metadata & verification test script
+├── README.md                  # Project documentation
+├── .gitignore                 # Ignore rules
+├── styles/
+│   └── main.css               # Dark fantasy theme, responsive 100dvh layout, accessible styling
+├── src/
+│   ├── main.js                # Entry point, screen/dialog navigation, input wiring
+│   ├── core/
+│   │   ├── constants.js       # Tiles, note frequencies/glyphs/colors, scoring, state enums
+│   │   ├── state.js           # Persistent localStorage save data & star calculation
+│   │   ├── audioEngine.js     # Web Audio API synth, reverb, ambience, SFX, beat scheduler
+│   │   ├── sequenceGen.js     # Procedural musical sequence & rhythm generator
+│   │   └── pathfinder.js      # Grid A* pathfinder & BFS reachability utility
+│   ├── levels/
+│   │   ├── levelConfigs.js    # Configurations & verified maze blueprints for Levels 1–4
+│   │   └── mazeBuilder.js     # Builds runtime grid, entities, and note-to-path mappings
+│   ├── engine/
+│   │   ├── player.js          # Melody Explorer movement, collision assist, 7 animations
+│   │   ├── renderer.js        # HTML5 Canvas renderer, particles, FX, mini-map
+│   │   └── gameEngine.js      # rAF game loop, beat clock, validation, scoring
+│   └── ui/
+│       └── hudController.js   # Live HUD, sequence progress slots, beat cursor updates
+└── tests/
+    └── verify_levels.mjs      # Automated solvability, anti-bypass, and sequence tests
+```
+
+---
+
+## Installation & Local Execution
+
+No build step or external runtime dependencies are required—the project uses standard ES Modules and browser APIs.
+
+1. **Clone the repository**:
+   ```bash
+   git clone <your-repo-url>
+   cd g0355-melody-maze
+   ```
+
+2. **Start a local static web server** (required for ES Modules):
+   ```bash
+   python3 -m http.server 8080
+   ```
+   *(Or use `npx serve .` / VS Code Live Server.)*
+
+3. **Open in browser**:
+   Navigate to `http://localhost:8080` and click **Play Adventure**.
+
+4. **Run automated maze & sequence verification tests** (requires Node.js 18+):
+   ```bash
+   npm test
+   ```

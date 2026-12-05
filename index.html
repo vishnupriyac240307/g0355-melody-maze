@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G0355 – Melody Maze | 2D Rhythm Puzzle Adventure</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN MENU VIEW                                                          -->
+  <!-- ======================================================================= -->
+  <main id="menu-screen" class="screen menu-screen">
+    <canvas id="menu-bg-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="menu-shell">
+      <header class="menu-hero">
+        <p class="game-badge">G0355 &bull; RHYTHM PUZZLE ADVENTURE</p>
+        <h1 class="game-title">
+          <span class="title-glow">Melody Maze</span>
+        </h1>
+        <p class="game-tagline">
+          Restore harmony to the four realms of Harmonia. Listen to the living melody, decode its rhythm, and guide the Melody Explorer through enchanted musical labyrinths.
+        </p>
+      </header>
+
+      <nav class="menu-actions" aria-label="Main Menu">
+        <button type="button" id="btn-play" class="btn btn-primary btn-hero">
+          <span class="btn-icon" aria-hidden="true">&#9654;</span>
+          <span id="btn-play-label">Play Adventure</span>
+        </button>
+
+        <div class="menu-secondary-row">
+          <button type="button" id="btn-levels" class="btn btn-glass">
+            <span aria-hidden="true">&#9835;</span> Level Select
+          </button>
+          <button type="button" id="btn-how-to-play" class="btn btn-glass">
+            <span aria-hidden="true">&#10022;</span> How to Play
+          </button>
+          <button type="button" id="btn-settings" class="btn btn-glass">
+            <span aria-hidden="true">&#9881;</span> Sound &amp; Settings
+          </button>
+        </div>
+      </nav>
+
+      <section class="menu-quick-audio" aria-label="Quick Sound Controls">
+        <button type="button" id="btn-menu-mute" class="btn btn-chip" aria-pressed="false">
+          <span id="menu-mute-icon" aria-hidden="true">&#128266;</span>
+          <span id="menu-mute-label">Sound: On</span>
+        </button>
+        <div class="menu-best-summary" id="menu-best-summary">
+          Progress: 0 / 12 Stars Collected
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- GAMEPLAY VIEWPORT                                                       -->
+  <!-- ======================================================================= -->
+  <section id="game-screen" class="screen game-screen" hidden aria-label="Melody Maze Gameplay">
+    <header class="hud-top">
+      <div class="hud-group hud-level-info">
+        <span class="hud-level-pill" id="hud-level-name">Level 1</span>
+        <span class="hud-stage-label" id="hud-stage-name">Garden Entrance</span>
+        <span class="hud-bpm-pill" id="hud-bpm">84 BPM</span>
+      </div>
+
+      <div class="hud-sequence-strip" aria-label="Musical Sequence Progress">
+        <div class="hud-seq-meta">
+          <span id="hud-seq-status">Listen Carefully...</span>
+          <span id="hud-current-note" class="hud-current-note">Next: &mdash;</span>
+        </div>
+        <ol id="hud-sequence-slots" class="sequence-slots"></ol>
+      </div>
+
+      <div class="hud-group hud-stats-controls">
+        <div class="stat-pill" title="Remaining Resonance Attempts">
+          <span class="stat-label">Attempts</span>
+          <span id="hud-attempts" class="stat-value">6/6</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Mistakes</span>
+          <span id="hud-mistakes" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Rhythm</span>
+          <span id="hud-accuracy" class="stat-value">100%</span>
+        </div>
+        <div class="stat-pill stat-score">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="hud-action-buttons">
+          <button type="button" id="btn-replay-seq" class="btn btn-icon-pill" title="Replay Melody (R)">
+            <span aria-hidden="true">&#8635;</span> Replay <span class="count-tag" id="hud-replays-left">&infin;</span>
+          </button>
+          <button type="button" id="btn-hud-mute" class="btn btn-icon-only" aria-label="Toggle Mute" aria-pressed="false">
+            &#128266;
+          </button>
+          <button type="button" id="btn-pause" class="btn btn-icon-only" aria-label="Pause Game">
+            &#10074;&#10074;
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="canvas-stage-wrap">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+
+      <!-- Live Beat Pulse Bar & Extra Objectives -->
+      <div class="hud-bottom-bar">
+        <div class="beat-meter-wrap" aria-hidden="true">
+          <span class="beat-label">BEAT</span>
+          <div class="beat-track">
+            <div id="hud-beat-cursor" class="beat-cursor"></div>
+            <div class="beat-target-zone"></div>
+          </div>
+        </div>
+        <div class="hud-extra-pills">
+          <span class="mini-pill" id="hud-fragments">Fragments: 0/0</span>
+          <span class="mini-pill" id="hud-conduits" hidden>Conduits: 0/2</span>
+          <span class="mini-pill" id="hud-combo">Combo: x1</span>
+        </div>
+      </div>
+
+      <!-- Guided Tutorial Banner (Level 1 & Level intros) -->
+      <aside id="tutorial-coach" class="tutorial-coach" hidden aria-label="Interactive Tutorial">
+        <div class="tutorial-coach-head">
+          <strong id="tutorial-title">1. Listen &amp; Remember</strong>
+          <span id="tutorial-step-count" class="tutorial-step-count">1 / 3</span>
+        </div>
+        <p id="tutorial-body"></p>
+        <div class="tutorial-coach-actions">
+          <button type="button" id="btn-tutorial-next" class="btn btn-small btn-primary">Next Tip</button>
+          <button type="button" id="btn-tutorial-close" class="btn btn-small btn-glass">Hide</button>
+        </div>
+      </aside>
+
+      <!-- Sequence Playback Banner -->
+      <div id="playback-banner" class="playback-banner" hidden>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="playback-banner-text">Listening to the Melody Sequence...</span>
+      </div>
+
+      <!-- Optional Touchscreen / Mobile Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+        <div class="dpad" role="group" aria-label="Directional Pad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">&#9650;</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">&#9664;</button>
+          <button type="button" class="dpad-btn dpad-center" id="btn-touch-resonate" aria-label="Resonate / Trigger Note">&#9834;</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">&#9654;</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">&#9660;</button>
+        </div>
+        <div class="touch-right-btns">
+          <button type="button" id="btn-touch-run" class="btn btn-chip" aria-pressed="false">Run</button>
+          <button type="button" id="btn-touch-action" class="btn btn-primary btn-small">Pulse (Space)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- NATIVE MODAL DIALOGS                                                    -->
+  <!-- ======================================================================= -->
+
+  <!-- Level Select Dialog -->
+  <dialog id="dialog-levels" class="game-dialog" closedby="any" aria-labelledby="dialog-levels-title">
+    <div class="dialog-header">
+      <h1 id="dialog-levels-title">Select Musical Realm</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-icon-only" aria-label="Close Level Select">&times;</button>
+      </form>
+    </div>
+    <div id="level-cards-grid" class="level-cards-grid"></div>
+  </dialog>
+
+  <!-- How to Play Dialog -->
+  <dialog id="dialog-howto" class="game-dialog" closedby="any" aria-labelledby="dialog-howto-title">
+    <div class="dialog-header">
+      <h1 id="dialog-howto-title">How to Play Melody Maze</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-icon-only" aria-label="Close How to Play">&times;</button>
+      </form>
+    </div>
+    <div class="howto-body">
+      <ol class="howto-steps">
+        <li><strong>Listen to the Sequence:</strong> At each stage, Harmonia plays a musical sequence. Watch the glowing notes and listen to their pitch and rhythm.</li>
+        <li><strong>Navigate the Maze:</strong> Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd> (hold <kbd>Shift</kbd> to run), or <strong>Click / Tap any tile</strong> to walk there.</li>
+        <li><strong>Choose the Right Musical Path:</strong> Each branching corridor holds a glowing Note Pad. Step onto the pad matching the next note in the melody to unlock its Harmonic Gate!</li>
+        <li><strong>Master Advanced Realms:</strong> Ignore hollow decoy echoes in Level 2, match <em>Quick</em> / <em>Steady</em> / <em>Hold</em> rhythms and Beat Bridges in Level 3, and track Lead melodies above Bass layers in Level 4!</li>
+      </ol>
+      <div class="controls-legend">
+        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>Space</kbd> Pulse Note</span>
+        <span><kbd>R</kbd> Replay Melody</span>
+        <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+      </div>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" class="btn btn-primary" autofocus>Got It!</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="dialog-settings" class="game-dialog" closedby="any" aria-labelledby="dialog-settings-title">
+    <div class="dialog-header">
+      <h1 id="dialog-settings-title">Audio &amp; Accessibility Settings</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-icon-only" aria-label="Close Settings">&times;</button>
+      </form>
+    </div>
+    <div class="settings-form">
+      <label class="setting-row" for="set-master">
+        <span>Master Volume</span>
+        <input id="set-master" type="range" min="0" max="1" step="0.05" value="0.85">
+        <output id="out-master">85%</output>
+      </label>
+      <label class="setting-row" for="set-music">
+        <span>Music Ambience</span>
+        <input id="set-music" type="range" min="0" max="1" step="0.05" value="0.55">
+        <output id="out-music">55%</output>
+      </label>
+      <label class="setting-row" for="set-sfx">
+        <span>Melody &amp; SFX Volume</span>
+        <input id="set-sfx" type="range" min="0" max="1" step="0.05" value="0.85">
+        <output id="out-sfx">85%</output>
+      </label>
+      <label class="setting-toggle" for="set-muted">
+        <input id="set-muted" type="checkbox">
+        <span>Mute All Audio</span>
+      </label>
+      <label class="setting-toggle" for="set-touch">
+        <input id="set-touch" type="checkbox">
+        <span>Show On-Screen Touch Controls</span>
+      </label>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" class="btn btn-primary" autofocus>Save &amp; Close</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Level Introduction Dialog -->
+  <dialog id="dialog-intro" class="game-dialog dialog-compact" closedby="none" aria-labelledby="intro-title">
+    <div class="intro-badge" id="intro-diff">Easy</div>
+    <h1 id="intro-title">Level 1: The First Melody</h1>
+    <p class="intro-subtitle" id="intro-subtitle"></p>
+    <p class="intro-story" id="intro-story"></p>
+    <div class="intro-meta" id="intro-meta"></div>
+    <div class="dialog-footer">
+      <button type="button" id="btn-intro-menu" class="btn btn-glass">Main Menu</button>
+      <button type="button" id="btn-intro-start" class="btn btn-primary" autofocus>Listen &amp; Begin &#9835;</button>
+    </div>
+  </dialog>
+
+  <!-- Pause Menu Dialog -->
+  <dialog id="dialog-pause" class="game-dialog dialog-compact" closedby="none" aria-labelledby="pause-title">
+    <h1 id="pause-title">Harmony Paused</h1>
+    <p class="dialog-sub">Take a breath, Explorer. The maze awaits your rhythm.</p>
+    <div class="pause-stack">
+      <button type="button" id="btn-pause-resume" class="btn btn-primary" autofocus>Resume</button>
+      <button type="button" id="btn-pause-replay" class="btn btn-glass">Replay Melody</button>
+      <button type="button" id="btn-pause-restart" class="btn btn-glass">Restart Level</button>
+      <button type="button" id="btn-pause-settings" class="btn btn-glass">Sound Settings</button>
+      <button type="button" id="btn-pause-menu" class="btn btn-danger">Exit to Main Menu</button>
+    </div>
+  </dialog>
+
+  <!-- Level Complete / Game Over / Final Victory Dialog -->
+  <dialog id="dialog-result" class="game-dialog dialog-compact" closedby="none" aria-labelledby="result-title">
+    <p class="result-kicker" id="result-kicker">Realm Harmonized!</p>
+    <h1 id="result-title">Level Completed</h1>
+    <div class="stars-row" id="result-stars" aria-label="Star Rating"></div>
+    <p class="result-message" id="result-message"></p>
+    <dl class="result-stats" id="result-stats"></dl>
+    <div class="dialog-footer" id="result-actions">
+      <button type="button" id="btn-res-menu" class="btn btn-glass">Main Menu</button>
+      <button type="button" id="btn-res-retry" class="btn btn-glass">Play Again</button>
+      <button type="button" id="btn-res-next" class="btn btn-primary" autofocus>Next Realm &#9654;</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
