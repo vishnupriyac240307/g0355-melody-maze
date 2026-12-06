@@ -43,6 +43,7 @@ function runVerification() {
   assert.equal(LEVEL_CONFIGS.length, 4, 'Expected exactly 4 playable levels');
 
   for (const cfg of LEVEL_CONFIGS) {
+    assert.ok(cfg.hintsPerStage !== undefined, `Level ${cfg.id} missing hintsPerStage`);
     for (let seedOffset = 0; seedOffset < 15; seedOffset++) {
       const runtime = buildLevelRuntime(cfg, 1000 + seedOffset * 73);
 
@@ -55,6 +56,7 @@ function runVerification() {
       );
 
       cfg.stages.forEach((st, sIdx) => {
+        assert.ok(typeof st.clue === 'string' && st.clue.length > 0, `Level ${cfg.id} Stage ${sIdx} missing clue`);
         const seq = runtime.stageSequences[sIdx];
         assert.equal(seq.steps.length, st.sequenceLength, `Level ${cfg.id} Stage ${sIdx} length mismatch`);
         const juncs = cfg.junctions.filter((j) => j.stage === sIdx);

@@ -43,6 +43,7 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 | `Space` | Pulse / Trigger active Note Pad |
 | `Left Click / Tap` on Maze | Pathfind & walk to tile (click current tile to Pulse) |
 | `R` | Replay current stage melody (when replays remain) |
+| `H` | Show Stage Hint / Clue (plays note, highlights slot, shows golden trail) |
 | `P` or `Esc` | Pause / Resume game |
 | On-Screen D-Pad | Touch movement, Run toggle, and Pulse button |
 

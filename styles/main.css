@@ -385,6 +385,22 @@ body {
   color: #ffffff;
 }
 
+.seq-slot.is-hinted {
+  background: rgba(250, 204, 21, 0.2);
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+  color: #fef08a;
+}
+
+.btn-hint {
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.count-tag-gold {
+  background: rgba(250, 204, 21, 0.2);
+  color: var(--gold);
+}
+
 .stat-pill {
   display: flex;
   flex-direction: column;
@@ -568,6 +584,46 @@ body {
 
 .playback-banner[hidden] {
   display: none;
+}
+
+/* Hint / Clue Banner */
+.hint-banner {
+  position: absolute;
+  inset-block-start: 0.85rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  max-inline-size: min(92%, 640px);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-radius: 14px;
+  background: rgba(24, 18, 52, 0.94);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(250, 204, 21, 0.28);
+  color: #fef9c3;
+  font-size: 0.84rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  z-index: 4;
+}
+
+.hint-banner[hidden] {
+  display: none;
+}
+
+.hint-icon {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.btn-hint-close {
+  inline-size: 30px;
+  block-size: 30px;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  flex-shrink: 0;
+  font-size: 1.05rem;
 }
 
 .pulse-dot {

@@ -18,6 +18,7 @@ export const LEVEL_CONFIGS = [
     bpm: 84,
     maxAttempts: 6,
     replaysPerStage: Infinity,
+    hintsPerStage: Infinity,
     rhythmStrict: false,
     showNoteHintsInPlayback: true,
     storyIntro:
@@ -109,6 +110,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: false,
         enableBassLayer: false,
         allowRests: false,
+        clue: 'Match each glowing Note Pad to the 3-note Garden melody in order.',
       },
       {
         id: 1,
@@ -120,6 +122,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: false,
         enableBassLayer: false,
         allowRests: false,
+        clue: 'Watch for the higher G4 ♬ note and grab side-alcove Fragments before crossing gates.',
       },
     ],
     junctions: [
@@ -148,6 +151,7 @@ export const LEVEL_CONFIGS = [
     bpm: 100,
     maxAttempts: 4,
     replaysPerStage: 3,
+    hintsPerStage: 3,
     rhythmStrict: false,
     showNoteHintsInPlayback: true,
     storyIntro:
@@ -252,6 +256,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: true,
         enableBassLayer: false,
         allowRests: false,
+        clue: 'Ignore quiet hollow echoes—only the bright Temple Bell notes unlock the corridor.',
       },
       {
         id: 1,
@@ -263,6 +268,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: true,
         enableBassLayer: false,
         allowRests: false,
+        clue: 'Trigger the ⏱ switch to open the Timed Gate, then track the 6-note melody past the crystal barrier.',
       },
     ],
     junctions: [
@@ -295,6 +301,7 @@ export const LEVEL_CONFIGS = [
     bpm: 112,
     maxAttempts: 3,
     replaysPerStage: 2,
+    hintsPerStage: 2,
     rhythmStrict: true,
     showNoteHintsInPlayback: true,
     storyIntro:
@@ -423,6 +430,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: false,
         enableBassLayer: false,
         allowRests: true,
+        clue: 'Cross Beat Bridges while solid cyan, step on pulse rings, and hold 2 beats on ━ pads.',
       },
       {
         id: 1,
@@ -434,6 +442,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: false,
         enableBassLayer: false,
         allowRests: true,
+        clue: 'Ride the moving platform east, match the 130 BPM pulse, and power both Alpha & Omega Conduits (✦).',
       },
     ],
     junctions: [
@@ -472,6 +481,7 @@ export const LEVEL_CONFIGS = [
     bpm: 114,
     maxAttempts: 3,
     replaysPerStage: 2,
+    hintsPerStage: 2,
     rhythmStrict: true,
     showNoteHintsInPlayback: true,
     storyIntro:
@@ -619,6 +629,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: false,
         enableBassLayer: true,
         allowRests: false,
+        clue: 'Track the bright upper Lead melody above the deep Bass layer and slip past the rhythmic barrier.',
       },
       {
         id: 1,
@@ -630,6 +641,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: true,
         enableBassLayer: false,
         allowRests: true,
+        clue: 'Ride the Moving Platform, dodge rotating Sonic Waves, and cross the Beat Bridge north.',
       },
       {
         id: 2,
@@ -641,6 +653,7 @@ export const LEVEL_CONFIGS = [
         enableEcho: true,
         enableBassLayer: true,
         allowRests: true,
+        clue: 'Power both Solar & Lunar Conduits (✦) while decoding the 8-note dual-layer Finale to restore the Crystal!',
       },
     ],
     junctions: [

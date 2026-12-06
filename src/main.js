@@ -450,12 +450,25 @@ document.getElementById('btn-replay-seq').addEventListener('click', () => {
   game.beginStagePlayback(true);
 });
 
+document.getElementById('btn-hint').addEventListener('click', () => {
+  game.requestHint();
+});
+
+document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
+  game.dismissHint();
+});
+
 document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-pause-resume').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-pause-replay').addEventListener('click', () => {
   dialogPause.close();
   game.setState(GAME_STATES.PLAYING);
   game.beginStagePlayback(true);
+});
+document.getElementById('btn-pause-hint').addEventListener('click', () => {
+  dialogPause.close();
+  game.setState(GAME_STATES.PLAYING);
+  game.requestHint();
 });
 document.getElementById('btn-pause-restart').addEventListener('click', () => {
   const curId = game.level?.config?.id || 1;
@@ -510,6 +523,12 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') {
     e.preventDefault();
     game.beginStagePlayback(true);
+    return;
+  }
+
+  if (e.code === 'KeyH') {
+    e.preventDefault();
+    game.requestHint();
     return;
   }
 

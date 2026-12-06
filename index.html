@@ -97,6 +97,9 @@
           <button type="button" id="btn-replay-seq" class="btn btn-icon-pill" title="Replay Melody (R)">
             <span aria-hidden="true">&#8635;</span> Replay <span class="count-tag" id="hud-replays-left">&infin;</span>
           </button>
+          <button type="button" id="btn-hint" class="btn btn-icon-pill btn-hint" title="Stage Clue / Hint (H)">
+            <span aria-hidden="true">&#128161;</span> Hint <span class="count-tag count-tag-gold" id="hud-hints-left">&infin;</span>
+          </button>
           <button type="button" id="btn-hud-mute" class="btn btn-icon-only" aria-label="Toggle Mute" aria-pressed="false">
             &#128266;
           </button>
@@ -144,6 +147,13 @@
         <span class="pulse-dot" aria-hidden="true"></span>
         <span id="playback-banner-text">Listening to the Melody Sequence...</span>
       </div>
+
+      <!-- Stage Hint / Clue Banner -->
+      <aside id="hint-banner" class="hint-banner" hidden role="status" aria-label="Stage Hint">
+        <span class="hint-icon" aria-hidden="true">&#128161;</span>
+        <span id="hint-banner-text"></span>
+        <button type="button" id="btn-hint-dismiss" class="btn btn-icon-only btn-hint-close" aria-label="Dismiss Hint">&times;</button>
+      </aside>
 
       <!-- Optional Touchscreen / Mobile Controls -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
@@ -197,6 +207,7 @@
         <span><kbd>Shift</kbd> Run</span>
         <span><kbd>Space</kbd> Pulse Note</span>
         <span><kbd>R</kbd> Replay Melody</span>
+        <span><kbd>H</kbd> Stage Hint</span>
         <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
       </div>
       <form method="dialog" class="dialog-footer">
@@ -263,6 +274,7 @@
     <div class="pause-stack">
       <button type="button" id="btn-pause-resume" class="btn btn-primary" autofocus>Resume</button>
       <button type="button" id="btn-pause-replay" class="btn btn-glass">Replay Melody</button>
+      <button type="button" id="btn-pause-hint" class="btn btn-glass">Get Stage Hint (H)</button>
       <button type="button" id="btn-pause-restart" class="btn btn-glass">Restart Level</button>
       <button type="button" id="btn-pause-settings" class="btn btn-glass">Sound Settings</button>
       <button type="button" id="btn-pause-menu" class="btn btn-danger">Exit to Main Menu</button>

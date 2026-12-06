@@ -144,6 +144,11 @@ export class MazeRenderer {
     this.drawBridges(ctx, level.bridges, time);
     this.drawPlatforms(ctx, level.platforms, colors, time);
 
+    // 4b. Active Harmonic Hint Trail & Beacon
+    if (game.activeHint && game.activeHint.timer > 0) {
+      this.drawHintTrail(ctx, player, game.activeHint, time);
+    }
+
     // 5. Note Pads, Gates, Timed Switches, Conduits, Checkpoints, Exit
     this.drawNotePads(ctx, game, time, beatPhase, activePlaybackNote);
     this.drawGates(ctx, level, time);
@@ -310,6 +315,40 @@ export class MazeRenderer {
         }
       }
     }
+  }
+
+  drawHintTrail(ctx, player, hint, time) {
+    const fade = Math.min(1, hint.timer / 1.2);
+    ctx.save();
+    ctx.globalAlpha = 0.85 * fade;
+
+    if (hint.path && hint.path.length > 0) {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -time * 42;
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(player.x * TILE_SIZE, player.y * TILE_SIZE);
+      for (const pt of hint.path) {
+        ctx.lineTo((pt.x + 0.5) * TILE_SIZE, (pt.y + 0.5) * TILE_SIZE);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Pulsing golden beacon at target tile
+    const tx = (hint.targetX + 0.5) * TILE_SIZE;
+    const ty = (hint.targetY + 0.5) * TILE_SIZE;
+    const pulseR = 20 + Math.sin(time * 6) * 5;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tx, ty, pulseR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   drawBridges(ctx, bridges, time) {

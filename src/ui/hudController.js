@@ -19,6 +19,10 @@ export class HudController {
     this.elScore = document.getElementById('hud-score');
     this.elReplaysLeft = document.getElementById('hud-replays-left');
     this.btnReplay = document.getElementById('btn-replay-seq');
+    this.elHintsLeft = document.getElementById('hud-hints-left');
+    this.btnHint = document.getElementById('btn-hint');
+    this.elHintBanner = document.getElementById('hint-banner');
+    this.elHintText = document.getElementById('hint-banner-text');
     this.elBeatCursor = document.getElementById('hud-beat-cursor');
     this.elFragments = document.getElementById('hud-fragments');
     this.elConduits = document.getElementById('hud-conduits');
@@ -52,6 +56,16 @@ export class HudController {
 
     this.elReplaysLeft.textContent = Number.isFinite(hud.replaysLeft) ? String(hud.replaysLeft) : '∞';
     this.btnReplay.disabled = hud.state === GAME_STATES.PLAYBACK || hud.replaysLeft <= 0;
+
+    this.elHintsLeft.textContent = Number.isFinite(hud.hintsLeft) ? String(hud.hintsLeft) : '∞';
+    this.btnHint.disabled = hud.state !== GAME_STATES.PLAYING || hud.hintsLeft <= 0;
+
+    if (hud.activeHint && hud.activeHint.timer > 0 && hud.state === GAME_STATES.PLAYING) {
+      this.elHintBanner.hidden = false;
+      this.elHintText.textContent = hud.activeHint.text;
+    } else {
+      this.elHintBanner.hidden = true;
+    }
 
     // Beat bar cursor sweep (0..102px)
     this.elBeatCursor.style.transform = `translateX(${Math.round(hud.beatPhase * 102)}px)`;
@@ -95,7 +109,9 @@ export class HudController {
 
     // Build / update sequence slots
     const activePlayIdx = isPlayback && hud.activePlaybackNote ? hud.activePlaybackNote.index : -1;
-    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}`;
+    const hintKey = `${hud.stageIndex}-${hud.currentStep}`;
+    const isCurrentHinted = Boolean(hud.revealedHintSteps?.has(hintKey));
+    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}-${isCurrentHinted}`;
     if (sig !== this.lastSlotSignature) {
       this.lastSlotSignature = sig;
       this.elSlots.innerHTML = '';
@@ -107,14 +123,16 @@ export class HudController {
         const solved = idx < hud.currentStep;
         const playingNow = isPlayback && idx === activePlayIdx;
         const isCurrent = !isPlayback && idx === hud.currentStep;
+        const hinted = Boolean(hud.revealedHintSteps?.has(`${hud.stageIndex}-${idx}`));
 
         if (solved) li.classList.add('is-solved');
         if (playingNow) li.classList.add('is-playing');
         if (isCurrent) li.classList.add('is-current');
+        if (!solved && hinted) li.classList.add('is-hinted');
 
-        if (solved || playingNow || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent)) {
+        if (solved || playingNow || hinted || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent)) {
           li.textContent = `${def.glyph} ${def.label}`;
-          li.style.borderColor = solved ? '#34d399' : def.color;
+          li.style.borderColor = solved ? '#34d399' : hinted ? '#facc15' : def.color;
         } else {
           const rhythmHint =
             hud.level.rhythmStrict && step.rhythm !== 'steady'

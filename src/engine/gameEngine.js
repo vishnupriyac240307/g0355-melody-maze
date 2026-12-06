@@ -42,6 +42,10 @@ export class GameEngine {
     this.currentStage = 0;
     this.currentStep = 0;
     this.replaysLeft = Infinity;
+    this.hintsLeft = Infinity;
+    this.hintsUsed = 0;
+    this.activeHint = null;
+    this.revealedHintSteps = new Set();
     this.attemptsLeft = 6;
     this.mistakes = 0;
     this.stageMistakes = 0;
@@ -108,6 +112,10 @@ export class GameEngine {
     this.currentStep = 0;
     this.currentBpm = cfg.stages[0].bpm;
     this.replaysLeft = cfg.replaysPerStage;
+    this.hintsLeft = cfg.hintsPerStage ?? 2;
+    this.hintsUsed = 0;
+    this.activeHint = null;
+    this.revealedHintSteps = new Set();
     this.attemptsLeft = cfg.maxAttempts;
     this.mistakes = 0;
     this.stageMistakes = 0;
@@ -191,6 +199,127 @@ export class GameEngine {
     } else if (this.state === GAME_STATES.PAUSED) {
       this.setState(GAME_STATES.PLAYING);
     }
+  }
+
+  dismissHint() {
+    if (!this.activeHint) return;
+    this.activeHint = null;
+    this.emitHud();
+  }
+
+  requestHint() {
+    if (!this.level || this.state !== GAME_STATES.PLAYING) return;
+    this.audio.ensureContext();
+
+    if (this.hintsLeft <= 0) {
+      this.spawnFloatingText(this.player.x, this.player.y - 0.8, 'No Hints Left This Stage!', '#fb7185');
+      this.onAnnounce?.('No hints remaining for this stage.');
+      return;
+    }
+
+    if (Number.isFinite(this.hintsLeft)) this.hintsLeft--;
+    this.hintsUsed++;
+
+    const stageCfg = this.level.config.stages[this.currentStage];
+    const seq = this.level.stageSequences[this.currentStage];
+    const pt = this.player.getTile();
+
+    const formatCompass = (tx, ty) => {
+      const dx = tx - pt.x;
+      const dy = ty - pt.y;
+      const parts = [];
+      if (dy < -1) parts.push('North');
+      else if (dy > 1) parts.push('South');
+      if (dx > 1) parts.push('East');
+      else if (dx < -1) parts.push('West');
+      return parts.length > 0 ? parts.join('-') : 'nearby';
+    };
+
+    if (this.currentStep < seq.steps.length) {
+      const winPad = this.level.pads.find(
+        (p) => p.stage === this.currentStage && p.step === this.currentStep && p.isWinner
+      );
+      if (winPad) {
+        this.revealedHintSteps.add(`${this.currentStage}-${this.currentStep}`);
+        this.audio.playNoteNow(winPad.note, this.level.config.timbre, 0.55, 0.42);
+        this.spawnNoteBurst(winPad.x + 0.5, winPad.y + 0.5, '#facc15', 10);
+
+        const prevStep = this.currentStep > 0 ? seq.steps[this.currentStep - 1] : null;
+        let contour = '';
+        if (prevStep) {
+          const prevFreq = NOTE_DEFS[prevStep.note]?.freq || 0;
+          const curFreq = NOTE_DEFS[winPad.note]?.freq || 0;
+          contour = curFreq > prevFreq ? ' (Higher ↑)' : curFreq < prevFreq ? ' (Lower ↓)' : ' (Same pitch →)';
+        }
+
+        const rhythmTip =
+          this.level.config.rhythmStrict && winPad.rhythm === 'hold'
+            ? ' • Stand & Hold 2 beats (━)'
+            : this.level.config.rhythmStrict && winPad.rhythm === 'fast'
+              ? ' • Step on fast pulse (⚡)'
+              : '';
+
+        const dir = formatCompass(winPad.x, winPad.y);
+        const path = findGridPath(
+          this.level.width,
+          this.level.height,
+          (x, y) => this.isTilePathfindable(x, y),
+          pt.x,
+          pt.y,
+          winPad.x,
+          winPad.y
+        );
+
+        const stageTip = stageCfg.clue ? ` Tip: ${stageCfg.clue}` : '';
+        const text = `Clue ${this.currentStep + 1}/${seq.steps.length}: Play ${winPad.glyph} ${winPad.label}${contour} — Head ${dir}${rhythmTip}.${stageTip}`;
+        this.activeHint = {
+          text,
+          targetX: winPad.x,
+          targetY: winPad.y,
+          path: path || [],
+          timer: 7.0,
+          maxTimer: 7.0,
+        };
+        this.onAnnounce?.(text);
+        this.emitHud();
+        return;
+      }
+    }
+
+    // All sequence notes in this stage solved: point to Conduit, Checkpoint, or Exit
+    const pendingConduit = this.level.conduits.find((c) => !c.activated);
+    const nextCheckpoint = this.level.checkpoints.find((cp) => !cp.reached && cp.stageIndex > this.currentStage);
+    const target = pendingConduit || nextCheckpoint || this.level.exit;
+    const label = pendingConduit
+      ? `${pendingConduit.label} (✦)`
+      : nextCheckpoint
+        ? 'Checkpoint Fountain (✦)'
+        : 'Exit Harmony Crystal';
+
+    const dir = formatCompass(target.x, target.y);
+    const path = findGridPath(
+      this.level.width,
+      this.level.height,
+      (x, y) => this.isTilePathfindable(x, y),
+      pt.x,
+      pt.y,
+      target.x,
+      target.y
+    );
+
+    const text = `Stage Clue: Head ${dir} to reach the ${label}!`;
+    this.activeHint = {
+      text,
+      targetX: target.x,
+      targetY: target.y,
+      path: path || [],
+      timer: 6.5,
+      maxTimer: 6.5,
+    };
+    this.audio.playFragmentPickup();
+    this.spawnNoteBurst(target.x + 0.5, target.y + 0.5, '#facc15', 10);
+    this.onAnnounce?.(text);
+    this.emitHud();
   }
 
   triggerResonateAction() {
@@ -308,6 +437,14 @@ export class GameEngine {
     if (this.playbackHighlightTimer > 0) {
       this.playbackHighlightTimer = Math.max(0, this.playbackHighlightTimer - dt);
       if (this.playbackHighlightTimer === 0) this.activePlaybackNote = null;
+    }
+
+    if (this.activeHint && this.state === GAME_STATES.PLAYING) {
+      this.activeHint.timer = Math.max(0, this.activeHint.timer - dt);
+      if (this.activeHint.timer === 0) {
+        this.activeHint = null;
+        this.emitHud();
+      }
     }
 
     // Update particles & floating texts even during victory/clear
@@ -526,6 +663,8 @@ export class GameEngine {
         this.currentStep = 0;
         this.stageMistakes = 0;
         this.replaysLeft = this.level.config.replaysPerStage;
+        this.hintsLeft = this.level.config.hintsPerStage ?? 2;
+        this.activeHint = null;
         this.spawnNoteBurst(cp.x + 0.5, cp.y + 0.5, '#38bdf8', 14);
         this.spawnFloatingText(cp.x + 0.5, cp.y + 0.2, 'Checkpoint! New Melody', '#38bdf8');
         this.beginStagePlayback(false);
@@ -617,6 +756,7 @@ export class GameEngine {
   completeCorrectPad(pad, timingQuality) {
     pad.solved = true;
     pad.holdProgress = 0;
+    this.activeHint = null;
     this.player.triggerAnim(PLAYER_ANIMS.SELECT, 0.45);
     this.audio.playCorrectNote(pad.note, this.level.config.timbre, timingQuality);
 
@@ -819,6 +959,9 @@ export class GameEngine {
       attemptsLeft: this.attemptsLeft,
       maxAttempts: this.level.config.maxAttempts,
       replaysLeft: this.replaysLeft,
+      hintsLeft: this.hintsLeft,
+      activeHint: this.activeHint,
+      revealedHintSteps: this.revealedHintSteps,
       score: this.score,
       combo: this.combo,
       accuracy: this.getRhythmAccuracy(),
