@@ -11,6 +11,7 @@ import {
   PLAYER_ANIMS,
   GAME_STATES,
   NOTE_DEFS,
+  formatNoteLabel,
 } from '../core/constants.js';
 import { findGridPath } from '../core/pathfinder.js';
 import { calculateStarRating } from '../core/state.js';
@@ -53,6 +54,7 @@ export class GameEngine {
     this.latencyOffsetMs = 0;
     this.reducedMotion = false;
     this.visualHints = true;
+    this.notationMode = 'pitch';
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
     this.seedValue = 0;
@@ -131,6 +133,7 @@ export class GameEngine {
     this.latencyOffsetMs = Number.isFinite(opts.latencyOffsetMs) ? opts.latencyOffsetMs : 0;
     this.reducedMotion = Boolean(opts.reducedMotion);
     this.visualHints = opts.visualHints !== undefined ? Boolean(opts.visualHints) : true;
+    this.notationMode = opts.notationMode || 'pitch';
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
 
@@ -361,7 +364,8 @@ export class GameEngine {
         );
 
         const stageTip = stageCfg.clue ? ` Tip: ${stageCfg.clue}` : '';
-        const text = `Clue ${this.currentStep + 1}/${seq.steps.length}: Play ${winPad.glyph} ${winPad.label}${contour} — Head ${dir}${rhythmTip}.${stageTip}`;
+        const noteDisplay = formatNoteLabel(winPad.note, this.notationMode, seq.palette);
+        const text = `Clue ${this.currentStep + 1}/${seq.steps.length}: Play ${winPad.glyph} ${noteDisplay}${contour} — Head ${dir}${rhythmTip}.${stageTip}`;
         this.activeHint = {
           text,
           targetX: winPad.x,
@@ -1192,6 +1196,7 @@ export class GameEngine {
       beatSnapAssist: this.beatSnapAssist,
       reducedMotion: this.reducedMotion,
       visualHints: this.visualHints,
+      notationMode: this.notationMode,
       pendingBeatSnap: this.pendingBeatSnap,
       seedLabel: this.seedLabel,
       isDaily: this.isDailyRun,

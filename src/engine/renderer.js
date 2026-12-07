@@ -4,7 +4,7 @@
  * Beat-Synced Obstacles, Melody Explorer Animations, Particles, and Mini-Map.
  */
 
-import { TILE_SIZE, TILES, PLAYER_ANIMS } from '../core/constants.js';
+import { TILE_SIZE, TILES, PLAYER_ANIMS, formatNoteLabel } from '../core/constants.js';
 
 export class MazeRenderer {
   constructor(canvas) {
@@ -532,7 +532,9 @@ export class MazeRenderer {
       ctx.fillText(pad.glyph, cx, cy - 5);
       ctx.font = '700 10px system-ui, sans-serif';
       ctx.fillStyle = pad.solved ? '#6ee7b7' : pad.color;
-      ctx.fillText(pad.label, cx, cy + 8);
+      const palette = level.stageSequences[pad.stage]?.palette;
+      const padText = formatNoteLabel(pad.note, game.notationMode || 'pitch', palette);
+      ctx.fillText(padText, cx, cy + 8);
 
       // Rhythm type corner badge in Level 3 & 4
       if (strict && !pad.solved && pad.rhythm !== 'steady') {

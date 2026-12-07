@@ -265,6 +265,14 @@
         <input id="set-latency" type="range" min="-150" max="150" step="10" value="0">
         <output id="out-latency">0 ms</output>
       </label>
+      <label class="setting-row" for="set-notation">
+        <span>Note Display Notation</span>
+        <select id="set-notation" class="setting-select">
+          <option value="pitch">Pitch (C4, D4, E4)</option>
+          <option value="solfege">Solfege (Do, Re, Mi)</option>
+          <option value="degree">Scale Degree (#1, #2, #3)</option>
+        </select>
+      </label>
       <label class="setting-toggle" for="set-muted">
         <input id="set-muted" type="checkbox">
         <span>Mute All Audio</span>

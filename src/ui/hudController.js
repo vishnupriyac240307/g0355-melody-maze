@@ -3,7 +3,7 @@
  * HUD & Dialog UI synchronization controller.
  */
 
-import { GAME_STATES, NOTE_DEFS, RHYTHM_TYPES } from '../core/constants.js';
+import { GAME_STATES, NOTE_DEFS, RHYTHM_TYPES, formatNoteLabel } from '../core/constants.js';
 
 export class HudController {
   constructor() {
@@ -92,19 +92,23 @@ export class HudController {
     const isPlayback = hud.state === GAME_STATES.PLAYBACK;
     this.elPlaybackBanner.hidden = !isPlayback;
 
+    const notation = hud.notationMode || 'pitch';
+    const palette = hud.sequence.palette;
     const stageCleared = hud.currentStep >= hud.sequence.steps.length;
     if (isPlayback) {
       this.elSeqStatus.textContent = 'Listening to Melody...';
       const activeIdx = hud.activePlaybackNote?.index;
       if (activeIdx !== undefined && hud.sequence.steps[activeIdx]) {
-        const def = NOTE_DEFS[hud.sequence.steps[activeIdx].note];
+        const noteId = hud.sequence.steps[activeIdx].note;
+        const def = NOTE_DEFS[noteId];
+        const noteText = formatNoteLabel(noteId, notation, palette);
         const speedSuffix = hud.playbackSpeed === 0.75 ? ' (0.75× Slow)' : '';
         if (hud.visualHints === false) {
           this.elCurrentNote.textContent = `Playing Note ${activeIdx + 1}`;
           this.elPlaybackText.textContent = `Listen by Ear: Note ${activeIdx + 1}/${hud.sequence.steps.length}${speedSuffix}`;
         } else {
-          this.elCurrentNote.textContent = `Playing: ${def.glyph} ${def.label}`;
-          this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}${speedSuffix}`;
+          this.elCurrentNote.textContent = `Playing: ${def.glyph} ${noteText}`;
+          this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${noteText}${speedSuffix}`;
         }
       } else {
         this.elCurrentNote.textContent = 'Listen...';
@@ -124,7 +128,8 @@ export class HudController {
       this.elSeqStatus.textContent = `Step ${hud.currentStep + 1} / ${hud.sequence.steps.length}`;
       if (hud.level.id === 1 && hud.stageIndex === 0 && hud.visualHints !== false) {
         const def = NOTE_DEFS[step.note];
-        this.elCurrentNote.textContent = `Tutorial Target: ${def.glyph} ${def.label}`;
+        const noteText = formatNoteLabel(step.note, notation, palette);
+        this.elCurrentNote.textContent = `Tutorial Target: ${def.glyph} ${noteText}`;
       } else if (hud.level.rhythmStrict) {
         this.elCurrentNote.textContent = `Rhythm: ${rBadge}`;
       } else {
@@ -136,7 +141,7 @@ export class HudController {
     const activePlayIdx = isPlayback && hud.activePlaybackNote ? hud.activePlaybackNote.index : -1;
     const hintKey = `${hud.stageIndex}-${hud.currentStep}`;
     const isCurrentHinted = Boolean(hud.revealedHintSteps?.has(hintKey));
-    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}-${isCurrentHinted}-${hud.visualHints !== false}`;
+    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}-${isCurrentHinted}-${hud.visualHints !== false}-${notation}`;
     if (sig !== this.lastSlotSignature) {
       this.lastSlotSignature = sig;
       this.elSlots.innerHTML = '';
@@ -156,7 +161,7 @@ export class HudController {
         if (!solved && hinted) li.classList.add('is-hinted');
 
         if (solved || (playingNow && hud.visualHints !== false) || hinted || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent && hud.visualHints !== false)) {
-          li.textContent = `${def.glyph} ${def.label}`;
+          li.textContent = `${def.glyph} ${formatNoteLabel(step.note, notation, palette)}`;
           li.style.borderColor = solved ? '#34d399' : hinted ? '#facc15' : def.color;
         } else {
           const rhythmHint =

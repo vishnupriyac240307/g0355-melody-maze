@@ -43,6 +43,7 @@ const setMaster = document.getElementById('set-master');
 const setMusic = document.getElementById('set-music');
 const setSfx = document.getElementById('set-sfx');
 const setLatency = document.getElementById('set-latency');
+const setNotation = document.getElementById('set-notation');
 const setMuted = document.getElementById('set-muted');
 const setTouch = document.getElementById('set-touch');
 const setBeatSnap = document.getElementById('set-beatsnap');
@@ -209,6 +210,7 @@ function launchLevel(levelNumber, customOpts = {}) {
     latencyOffsetMs: Number(saveData.settings.latencyOffsetMs) || 0,
     reducedMotion: Boolean(saveData.settings.reducedMotion),
     visualHints: saveData.settings.visualHints !== false,
+    notationMode: saveData.settings.notationMode || 'pitch',
   };
 
   game.startLevel(levelNumber, lastLaunchOptions);
@@ -418,6 +420,7 @@ function syncSettingsUI() {
   setMusic.value = String(s.musicVolume);
   setSfx.value = String(s.sfxVolume);
   setLatency.value = String(s.latencyOffsetMs || 0);
+  setNotation.value = s.notationMode || 'pitch';
   setMuted.checked = Boolean(s.muted);
   setTouch.checked = Boolean(s.showTouchControls);
   setBeatSnap.checked = s.beatSnapAssist !== false;
@@ -455,6 +458,10 @@ function updateSetting(patch) {
     game.visualHints = saveData.settings.visualHints !== false;
     game.emitHud();
   }
+  if ('notationMode' in patch) {
+    game.notationMode = saveData.settings.notationMode || 'pitch';
+    game.emitHud();
+  }
   persistSaveData(saveData);
   syncSettingsUI();
 }
@@ -463,6 +470,7 @@ setMaster.addEventListener('input', () => updateSetting({ masterVolume: Number(s
 setMusic.addEventListener('input', () => updateSetting({ musicVolume: Number(setMusic.value) }));
 setSfx.addEventListener('input', () => updateSetting({ sfxVolume: Number(setSfx.value) }));
 setLatency.addEventListener('input', () => updateSetting({ latencyOffsetMs: Number(setLatency.value) }));
+setNotation.addEventListener('change', () => updateSetting({ notationMode: setNotation.value }));
 setMuted.addEventListener('change', () => updateSetting({ muted: setMuted.checked }));
 setTouch.addEventListener('change', () => updateSetting({ showTouchControls: setTouch.checked }));
 setBeatSnap.addEventListener('change', () => updateSetting({ beatSnapAssist: setBeatSnap.checked }));

@@ -17,6 +17,7 @@ export function createDefaultSettings() {
     playbackSpeed: 1,
     practiceMode: false,
     latencyOffsetMs: 0,
+    notationMode: 'pitch',
     showTouchControls: false,
   };
 }

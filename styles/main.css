@@ -926,6 +926,19 @@ kbd {
   font-weight: 700;
 }
 
+.setting-select {
+  grid-column: 2 / -1;
+  min-block-size: 38px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(10, 14, 34, 0.92);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 .setting-toggle {
   display: flex;
   align-items: center;
