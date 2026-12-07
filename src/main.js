@@ -6,7 +6,7 @@
 import { GAME_STATES } from './core/constants.js';
 import { AudioEngine } from './core/audioEngine.js';
 import { loadSaveData, persistSaveData, formatDuration } from './core/state.js';
-import { normalizeSeed, getDailySeedInfo } from './core/sequenceGen.js';
+import { normalizeSeed, getDailySeedInfo, generateLevelSequences } from './core/sequenceGen.js';
 import { LEVEL_CONFIGS } from './levels/levelConfigs.js';
 import { GameEngine } from './engine/gameEngine.js';
 import { HudController } from './ui/hudController.js';
@@ -24,6 +24,7 @@ const touchControls = document.getElementById('touch-controls');
 
 // Dialogs
 const dialogLevels = document.getElementById('dialog-levels');
+const dialogArchive = document.getElementById('dialog-archive');
 const dialogHowTo = document.getElementById('dialog-howto');
 const dialogSettings = document.getElementById('dialog-settings');
 const dialogIntro = document.getElementById('dialog-intro');
@@ -261,6 +262,56 @@ function populateLevelSelect() {
     });
 
     card.appendChild(playBtn);
+    grid.appendChild(card);
+  }
+}
+
+function populateArchiveModal() {
+  const grid = document.getElementById('archive-grid');
+  grid.innerHTML = '';
+
+  for (const cfg of LEVEL_CONFIGS) {
+    const info = saveData.progress.levels[cfg.id];
+    const completed = Boolean(info.completed);
+    const card = document.createElement('article');
+    card.className = `archive-card ${completed ? '' : 'is-locked'}`;
+
+    const starsStr = '★'.repeat(info.stars || 0) + '☆'.repeat(3 - (info.stars || 0));
+    const timeStr = info.bestTimeSec !== null && info.bestTimeSec !== undefined ? formatDuration(info.bestTimeSec) : '—';
+    const hintsStr = info.leastHints !== null && info.leastHints !== undefined ? `${info.leastHints} hints` : '—';
+
+    card.innerHTML = `
+      <h2>${cfg.title}</h2>
+      <p>${completed ? cfg.storyIntro : `Complete ${cfg.title} to archive its restored melody.`}</p>
+      <div class="archive-meta">
+        <span>${starsStr}</span>
+        <span>Best: ${info.bestScore ? info.bestScore.toLocaleString() : '—'}</span>
+        <span>Time: ${timeStr}</span>
+        <span>Fewest Hints: ${hintsStr}</span>
+      </div>
+    `;
+
+    const listenBtn = document.createElement('button');
+    listenBtn.type = 'button';
+    listenBtn.className = `btn btn-small ${completed ? 'btn-primary' : 'btn-glass'}`;
+    listenBtn.disabled = !completed;
+    listenBtn.textContent = completed ? 'Play Restored Melody ♫' : 'Locked';
+    listenBtn.addEventListener('click', () => {
+      audio.ensureContext();
+      const seq = info.restoredMelody || generateLevelSequences(cfg, 1000 + cfg.id)[0];
+      listenBtn.textContent = 'Playing... ♪';
+      listenBtn.disabled = true;
+      audio.playSequence(seq, {
+        timbre: cfg.timbre,
+        bpm: cfg.stages[0].bpm,
+        onComplete: () => {
+          listenBtn.textContent = 'Play Restored Melody ♫';
+          listenBtn.disabled = false;
+        },
+      });
+    });
+
+    card.appendChild(listenBtn);
     grid.appendChild(card);
   }
 }
@@ -536,6 +587,16 @@ document.getElementById('btn-levels').addEventListener('click', () => {
   dialogLevels.showModal();
 });
 
+document.getElementById('btn-archive').addEventListener('click', () => {
+  audio.ensureContext();
+  populateArchiveModal();
+  dialogArchive.showModal();
+});
+
+dialogArchive.addEventListener('close', () => {
+  audio.stopSequencePlayback();
+});
+
 document.getElementById('btn-how-to-play').addEventListener('click', () => {
   dialogHowTo.showModal();
 });
@@ -634,7 +695,7 @@ btnTutorialClose.addEventListener('click', () => {
 // KEYBOARD, MOUSE & TOUCH INPUT
 // ===========================================================================
 window.addEventListener('keydown', (e) => {
-  if (dialogLevels.open || dialogHowTo.open || dialogSettings.open || dialogIntro.open || dialogResult.open) {
+  if (dialogLevels.open || dialogArchive.open || dialogHowTo.open || dialogSettings.open || dialogIntro.open || dialogResult.open) {
     return;
   }
 

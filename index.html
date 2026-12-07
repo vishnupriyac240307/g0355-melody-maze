@@ -39,6 +39,9 @@
           <button type="button" id="btn-levels" class="btn btn-glass">
             <span aria-hidden="true">&#9835;</span> Level Select
           </button>
+          <button type="button" id="btn-archive" class="btn btn-glass">
+            <span aria-hidden="true">&#128214;</span> Melody Archive
+          </button>
           <button type="button" id="btn-how-to-play" class="btn btn-glass">
             <span aria-hidden="true">&#10022;</span> How to Play
           </button>
@@ -346,6 +349,18 @@
       <button type="button" id="btn-res-retry" class="btn btn-glass">Play Again</button>
       <button type="button" id="btn-res-next" class="btn btn-primary" autofocus>Next Realm &#9654;</button>
     </div>
+  </dialog>
+
+  <!-- Melody Archive Dialog -->
+  <dialog id="dialog-archive" class="game-dialog" closedby="any" aria-labelledby="dialog-archive-title">
+    <div class="dialog-header">
+      <h1 id="dialog-archive-title">Explorer&rsquo;s Melody Archive</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-icon-only" aria-label="Close Melody Archive">&times;</button>
+      </form>
+    </div>
+    <p class="dialog-sub">Listen back to restored melodies and track your personal records across Harmonia.</p>
+    <div id="archive-grid" class="archive-grid"></div>
   </dialog>
 
   <script type="module" src="./src/main.js"></script>

@@ -830,6 +830,47 @@ dialog::backdrop {
   color: var(--text-muted);
 }
 
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 52, 0.86);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  text-align: start;
+}
+
+.archive-card.is-locked {
+  opacity: 0.6;
+}
+
+.archive-card h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--gold);
+}
+
+.archive-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.archive-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--cyan);
+}
+
 .level-card-top {
   display: flex;
   justify-content: space-between;
