@@ -50,6 +50,7 @@ export class GameEngine {
     this.practiceMode = false;
     this.playbackSpeed = 1;
     this.beatSnapAssist = true;
+    this.latencyOffsetMs = 0;
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
     this.seedValue = 0;
@@ -125,6 +126,7 @@ export class GameEngine {
     this.practiceMode = Boolean(opts.practiceMode);
     this.playbackSpeed = opts.playbackSpeed === 0.75 ? 0.75 : 1;
     this.beatSnapAssist = opts.beatSnapAssist !== undefined ? Boolean(opts.beatSnapAssist) : true;
+    this.latencyOffsetMs = Number.isFinite(opts.latencyOffsetMs) ? opts.latencyOffsetMs : 0;
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
 
@@ -598,9 +600,10 @@ export class GameEngine {
       return;
     }
 
-    // Beat clock update
+    // Beat clock update (with user audio latency calibration offset)
     const beatsPerSec = this.currentBpm / 60;
-    const totalBeats = this.time * beatsPerSec;
+    const calibratedTime = Math.max(0, this.time - (this.latencyOffsetMs || 0) / 1000);
+    const totalBeats = calibratedTime * beatsPerSec;
     this.beatPhase = totalBeats % 1;
     const beatNum = Math.floor(totalBeats);
     if (beatNum !== this.lastBeatNumber) {

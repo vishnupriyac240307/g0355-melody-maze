@@ -42,6 +42,7 @@ const btnTutorialClose = document.getElementById('btn-tutorial-close');
 const setMaster = document.getElementById('set-master');
 const setMusic = document.getElementById('set-music');
 const setSfx = document.getElementById('set-sfx');
+const setLatency = document.getElementById('set-latency');
 const setMuted = document.getElementById('set-muted');
 const setTouch = document.getElementById('set-touch');
 const setBeatSnap = document.getElementById('set-beatsnap');
@@ -51,6 +52,7 @@ const inputSeed = document.getElementById('input-seed');
 const outMaster = document.getElementById('out-master');
 const outMusic = document.getElementById('out-music');
 const outSfx = document.getElementById('out-sfx');
+const outLatency = document.getElementById('out-latency');
 
 const hudController = new HudController();
 
@@ -202,6 +204,7 @@ function launchLevel(levelNumber, customOpts = {}) {
     practiceMode: customOpts.practiceMode ?? Boolean(saveData.settings.practiceMode),
     beatSnapAssist: saveData.settings.beatSnapAssist !== false,
     playbackSpeed: saveData.settings.playbackSpeed || 1,
+    latencyOffsetMs: Number(saveData.settings.latencyOffsetMs) || 0,
   };
 
   game.startLevel(levelNumber, lastLaunchOptions);
@@ -410,6 +413,7 @@ function syncSettingsUI() {
   setMaster.value = String(s.masterVolume);
   setMusic.value = String(s.musicVolume);
   setSfx.value = String(s.sfxVolume);
+  setLatency.value = String(s.latencyOffsetMs || 0);
   setMuted.checked = Boolean(s.muted);
   setTouch.checked = Boolean(s.showTouchControls);
   setBeatSnap.checked = s.beatSnapAssist !== false;
@@ -419,6 +423,8 @@ function syncSettingsUI() {
   outMaster.textContent = `${Math.round(s.masterVolume * 100)}%`;
   outMusic.textContent = `${Math.round(s.musicVolume * 100)}%`;
   outSfx.textContent = `${Math.round(s.sfxVolume * 100)}%`;
+  const lat = Number(s.latencyOffsetMs) || 0;
+  outLatency.textContent = `${lat > 0 ? '+' : ''}${lat} ms`;
 
   const muteBtnMenu = document.getElementById('btn-menu-mute');
   const muteBtnHud = document.getElementById('btn-hud-mute');
@@ -436,6 +442,7 @@ function updateSetting(patch) {
   audio.applySettings(saveData.settings);
   if ('beatSnapAssist' in patch) game.beatSnapAssist = saveData.settings.beatSnapAssist !== false;
   if ('practiceMode' in patch) game.setPracticeMode(Boolean(saveData.settings.practiceMode));
+  if ('latencyOffsetMs' in patch) game.latencyOffsetMs = Number(saveData.settings.latencyOffsetMs) || 0;
   persistSaveData(saveData);
   syncSettingsUI();
 }
@@ -443,6 +450,7 @@ function updateSetting(patch) {
 setMaster.addEventListener('input', () => updateSetting({ masterVolume: Number(setMaster.value) }));
 setMusic.addEventListener('input', () => updateSetting({ musicVolume: Number(setMusic.value) }));
 setSfx.addEventListener('input', () => updateSetting({ sfxVolume: Number(setSfx.value) }));
+setLatency.addEventListener('input', () => updateSetting({ latencyOffsetMs: Number(setLatency.value) }));
 setMuted.addEventListener('change', () => updateSetting({ muted: setMuted.checked }));
 setTouch.addEventListener('change', () => updateSetting({ showTouchControls: setTouch.checked }));
 setBeatSnap.addEventListener('change', () => updateSetting({ beatSnapAssist: setBeatSnap.checked }));

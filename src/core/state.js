@@ -16,6 +16,7 @@ export function createDefaultSettings() {
     beatSnapAssist: true,
     playbackSpeed: 1,
     practiceMode: false,
+    latencyOffsetMs: 0,
     showTouchControls: false,
   };
 }
