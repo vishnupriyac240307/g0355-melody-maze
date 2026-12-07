@@ -47,6 +47,8 @@ const setMuted = document.getElementById('set-muted');
 const setTouch = document.getElementById('set-touch');
 const setBeatSnap = document.getElementById('set-beatsnap');
 const setPractice = document.getElementById('set-practice');
+const setVisualHints = document.getElementById('set-visual-hints');
+const setReducedMotion = document.getElementById('set-reduced-motion');
 const setLevelsPractice = document.getElementById('set-levels-practice');
 const inputSeed = document.getElementById('input-seed');
 const outMaster = document.getElementById('out-master');
@@ -205,6 +207,8 @@ function launchLevel(levelNumber, customOpts = {}) {
     beatSnapAssist: saveData.settings.beatSnapAssist !== false,
     playbackSpeed: saveData.settings.playbackSpeed || 1,
     latencyOffsetMs: Number(saveData.settings.latencyOffsetMs) || 0,
+    reducedMotion: Boolean(saveData.settings.reducedMotion),
+    visualHints: saveData.settings.visualHints !== false,
   };
 
   game.startLevel(levelNumber, lastLaunchOptions);
@@ -418,7 +422,10 @@ function syncSettingsUI() {
   setTouch.checked = Boolean(s.showTouchControls);
   setBeatSnap.checked = s.beatSnapAssist !== false;
   setPractice.checked = Boolean(s.practiceMode);
+  setVisualHints.checked = s.visualHints !== false;
+  setReducedMotion.checked = Boolean(s.reducedMotion);
   setLevelsPractice.checked = Boolean(s.practiceMode);
+  document.documentElement.dataset.reducedMotion = String(Boolean(s.reducedMotion));
 
   outMaster.textContent = `${Math.round(s.masterVolume * 100)}%`;
   outMusic.textContent = `${Math.round(s.musicVolume * 100)}%`;
@@ -443,6 +450,11 @@ function updateSetting(patch) {
   if ('beatSnapAssist' in patch) game.beatSnapAssist = saveData.settings.beatSnapAssist !== false;
   if ('practiceMode' in patch) game.setPracticeMode(Boolean(saveData.settings.practiceMode));
   if ('latencyOffsetMs' in patch) game.latencyOffsetMs = Number(saveData.settings.latencyOffsetMs) || 0;
+  if ('reducedMotion' in patch) game.reducedMotion = Boolean(saveData.settings.reducedMotion);
+  if ('visualHints' in patch) {
+    game.visualHints = saveData.settings.visualHints !== false;
+    game.emitHud();
+  }
   persistSaveData(saveData);
   syncSettingsUI();
 }
@@ -455,6 +467,8 @@ setMuted.addEventListener('change', () => updateSetting({ muted: setMuted.checke
 setTouch.addEventListener('change', () => updateSetting({ showTouchControls: setTouch.checked }));
 setBeatSnap.addEventListener('change', () => updateSetting({ beatSnapAssist: setBeatSnap.checked }));
 setPractice.addEventListener('change', () => updateSetting({ practiceMode: setPractice.checked }));
+setVisualHints.addEventListener('change', () => updateSetting({ visualHints: setVisualHints.checked }));
+setReducedMotion.addEventListener('change', () => updateSetting({ reducedMotion: setReducedMotion.checked }));
 setLevelsPractice.addEventListener('change', () => updateSetting({ practiceMode: setLevelsPractice.checked }));
 
 document.getElementById('btn-menu-mute').addEventListener('click', () => {

@@ -51,6 +51,8 @@ export class GameEngine {
     this.playbackSpeed = 1;
     this.beatSnapAssist = true;
     this.latencyOffsetMs = 0;
+    this.reducedMotion = false;
+    this.visualHints = true;
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
     this.seedValue = 0;
@@ -127,6 +129,8 @@ export class GameEngine {
     this.playbackSpeed = opts.playbackSpeed === 0.75 ? 0.75 : 1;
     this.beatSnapAssist = opts.beatSnapAssist !== undefined ? Boolean(opts.beatSnapAssist) : true;
     this.latencyOffsetMs = Number.isFinite(opts.latencyOffsetMs) ? opts.latencyOffsetMs : 0;
+    this.reducedMotion = Boolean(opts.reducedMotion);
+    this.visualHints = opts.visualHints !== undefined ? Boolean(opts.visualHints) : true;
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
 
@@ -990,7 +994,9 @@ export class GameEngine {
     }
     this.player.invulnTimer = 1.0;
     this.player.triggerAnim(PLAYER_ANIMS.ERROR, 0.5);
-    this.renderer.triggerShake(7, 0.28);
+    if (!this.reducedMotion) {
+      this.renderer.triggerShake(7, 0.28);
+    }
 
     if (pushToSafe) {
       this.pendingBeatSnap = null;
@@ -1184,6 +1190,8 @@ export class GameEngine {
       playbackSpeed: this.playbackSpeed,
       practiceMode: this.practiceMode,
       beatSnapAssist: this.beatSnapAssist,
+      reducedMotion: this.reducedMotion,
+      visualHints: this.visualHints,
       pendingBeatSnap: this.pendingBeatSnap,
       seedLabel: this.seedLabel,
       isDaily: this.isDailyRun,

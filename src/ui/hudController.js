@@ -99,8 +99,13 @@ export class HudController {
       if (activeIdx !== undefined && hud.sequence.steps[activeIdx]) {
         const def = NOTE_DEFS[hud.sequence.steps[activeIdx].note];
         const speedSuffix = hud.playbackSpeed === 0.75 ? ' (0.75× Slow)' : '';
-        this.elCurrentNote.textContent = `Playing: ${def.glyph} ${def.label}`;
-        this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}${speedSuffix}`;
+        if (hud.visualHints === false) {
+          this.elCurrentNote.textContent = `Playing Note ${activeIdx + 1}`;
+          this.elPlaybackText.textContent = `Listen by Ear: Note ${activeIdx + 1}/${hud.sequence.steps.length}${speedSuffix}`;
+        } else {
+          this.elCurrentNote.textContent = `Playing: ${def.glyph} ${def.label}`;
+          this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}${speedSuffix}`;
+        }
       } else {
         this.elCurrentNote.textContent = 'Listen...';
         this.elPlaybackText.textContent = 'Listening to the Melody Sequence...';
@@ -117,7 +122,7 @@ export class HudController {
             ? RHYTHM_TYPES.HOLD.label
             : RHYTHM_TYPES.STEADY.label;
       this.elSeqStatus.textContent = `Step ${hud.currentStep + 1} / ${hud.sequence.steps.length}`;
-      if (hud.level.id === 1 && hud.stageIndex === 0) {
+      if (hud.level.id === 1 && hud.stageIndex === 0 && hud.visualHints !== false) {
         const def = NOTE_DEFS[step.note];
         this.elCurrentNote.textContent = `Tutorial Target: ${def.glyph} ${def.label}`;
       } else if (hud.level.rhythmStrict) {
@@ -131,7 +136,7 @@ export class HudController {
     const activePlayIdx = isPlayback && hud.activePlaybackNote ? hud.activePlaybackNote.index : -1;
     const hintKey = `${hud.stageIndex}-${hud.currentStep}`;
     const isCurrentHinted = Boolean(hud.revealedHintSteps?.has(hintKey));
-    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}-${isCurrentHinted}`;
+    const sig = `${hud.level.id}-${hud.stageIndex}-${hud.currentStep}-${activePlayIdx}-${isPlayback}-${isCurrentHinted}-${hud.visualHints !== false}`;
     if (sig !== this.lastSlotSignature) {
       this.lastSlotSignature = sig;
       this.elSlots.innerHTML = '';
@@ -150,7 +155,7 @@ export class HudController {
         if (isCurrent) li.classList.add('is-current');
         if (!solved && hinted) li.classList.add('is-hinted');
 
-        if (solved || playingNow || hinted || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent)) {
+        if (solved || (playingNow && hud.visualHints !== false) || hinted || (hud.level.id === 1 && hud.stageIndex === 0 && isCurrent && hud.visualHints !== false)) {
           li.textContent = `${def.glyph} ${def.label}`;
           li.style.borderColor = solved ? '#34d399' : hinted ? '#facc15' : def.color;
         } else {

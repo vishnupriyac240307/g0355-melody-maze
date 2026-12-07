@@ -105,14 +105,16 @@ export class MazeRenderer {
 
     let shakeX = 0;
     let shakeY = 0;
-    if (this.shakeTimer > 0) {
+    if (this.shakeTimer > 0 && !game.reducedMotion) {
       this.shakeTimer = Math.max(0, this.shakeTimer - 0.016);
       shakeX = (Math.random() - 0.5) * this.shakeIntensity * 2;
       shakeY = (Math.random() - 0.5) * this.shakeIntensity * 2;
+    } else {
+      this.shakeTimer = 0;
     }
 
     // 1. Background sky, soundwaves, stars & floating notes
-    this.drawBackground(ctx, colors, level.config.theme, time, beatPhase, victoryAnimTimer);
+    this.drawBackground(ctx, colors, level.config.theme, time, beatPhase, victoryAnimTimer, Boolean(game.reducedMotion));
 
     ctx.save();
     ctx.translate(Math.round(-this.camX + shakeX), Math.round(-this.camY + shakeY));
@@ -194,7 +196,7 @@ export class MazeRenderer {
     this.drawMiniMap(ctx, level, player, game.currentStage);
   }
 
-  drawBackground(ctx, colors, theme, time, beatPhase, victoryTimer) {
+  drawBackground(ctx, colors, theme, time, beatPhase, victoryTimer, reducedMotion = false) {
     const grad = ctx.createLinearGradient(0, 0, 0, this.viewH);
     grad.addColorStop(0, colors.bgTop);
     grad.addColorStop(1, colors.bgBottom);
@@ -245,17 +247,19 @@ export class MazeRenderer {
     }
 
     // Floating background musical glyphs
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (const n of this.bgNotes) {
-      const py = ((n.y - time * n.vy) % 1 + 1) % 1;
-      const px = n.x + Math.sin(time * 0.6 + n.sway) * 0.015;
-      ctx.font = `${n.size}px system-ui, sans-serif`;
-      ctx.fillStyle = `rgba(196, 181, 253, ${n.alpha})`;
-      ctx.fillText(n.glyph, px * this.viewW, py * this.viewH);
+    if (!reducedMotion) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const n of this.bgNotes) {
+        const py = ((n.y - time * n.vy) % 1 + 1) % 1;
+        const px = n.x + Math.sin(time * 0.6 + n.sway) * 0.015;
+        ctx.font = `${n.size}px system-ui, sans-serif`;
+        ctx.fillStyle = `rgba(196, 181, 253, ${n.alpha})`;
+        ctx.fillText(n.glyph, px * this.viewW, py * this.viewH);
+      }
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   drawMazeTiles(ctx, level, colors, time, beatPhase) {
