@@ -778,6 +778,58 @@ dialog::backdrop {
   opacity: 0.58;
 }
 
+.btn-daily {
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+}
+
+.mini-pill-mode {
+  border-color: rgba(250, 204, 21, 0.55);
+  color: var(--gold);
+}
+
+.seed-mode-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-block-end: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 52, 0.78);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.seed-input-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.seed-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.seed-input {
+  flex: 1 1 160px;
+  min-inline-size: 140px;
+  min-block-size: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(8, 12, 28, 0.9);
+  color: var(--text-main);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.seed-practice-toggle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 .level-card-top {
   display: flex;
   justify-content: space-between;

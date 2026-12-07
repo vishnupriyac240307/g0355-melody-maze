@@ -149,6 +149,19 @@ export class MazeRenderer {
       this.drawHintTrail(ctx, player, game.activeHint, time);
     }
 
+    // 4c. Beat-Snap Poised Target Ring
+    if (game.pendingBeatSnap?.pad) {
+      const sp = game.pendingBeatSnap.pad;
+      ctx.save();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc((sp.x + 0.5) * TILE_SIZE, (sp.y + 0.5) * TILE_SIZE, 22 + Math.sin(time * 8) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 5. Note Pads, Gates, Timed Switches, Conduits, Checkpoints, Exit
     this.drawNotePads(ctx, game, time, beatPhase, activePlaybackNote);
     this.drawGates(ctx, level, time);

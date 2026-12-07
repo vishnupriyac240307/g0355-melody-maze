@@ -6,6 +6,7 @@
 import { GAME_STATES } from './core/constants.js';
 import { AudioEngine } from './core/audioEngine.js';
 import { loadSaveData, persistSaveData } from './core/state.js';
+import { normalizeSeed, getDailySeedInfo } from './core/sequenceGen.js';
 import { LEVEL_CONFIGS } from './levels/levelConfigs.js';
 import { GameEngine } from './engine/gameEngine.js';
 import { HudController } from './ui/hudController.js';
@@ -43,6 +44,10 @@ const setMusic = document.getElementById('set-music');
 const setSfx = document.getElementById('set-sfx');
 const setMuted = document.getElementById('set-muted');
 const setTouch = document.getElementById('set-touch');
+const setBeatSnap = document.getElementById('set-beatsnap');
+const setPractice = document.getElementById('set-practice');
+const setLevelsPractice = document.getElementById('set-levels-practice');
+const inputSeed = document.getElementById('input-seed');
 const outMaster = document.getElementById('out-master');
 const outMusic = document.getElementById('out-music');
 const outSfx = document.getElementById('out-sfx');
@@ -175,12 +180,31 @@ function showMainMenu() {
   refreshMenuSummary();
 }
 
-function launchLevel(levelNumber) {
+let lastLaunchOptions = null;
+
+function launchLevel(levelNumber, customOpts = {}) {
   closeAllGameDialogs();
   if (dialogLevels.open) dialogLevels.close();
   menuScreen.hidden = true;
   gameScreen.hidden = false;
-  game.startLevel(levelNumber);
+
+  const rawSeed = customOpts.seedInput !== undefined ? customOpts.seedInput : inputSeed.value;
+  const dailyInfo = getDailySeedInfo();
+  const isDaily = Boolean(customOpts.isDaily) || rawSeed.trim().toUpperCase() === dailyInfo.label;
+  const seedInfo = isDaily
+    ? { numericSeed: dailyInfo.numericSeed, label: dailyInfo.label }
+    : normalizeSeed(rawSeed);
+
+  lastLaunchOptions = {
+    seed: customOpts.seed ?? seedInfo.numericSeed,
+    seedLabel: customOpts.seedLabel ?? seedInfo.label,
+    isDaily,
+    practiceMode: customOpts.practiceMode ?? Boolean(saveData.settings.practiceMode),
+    beatSnapAssist: saveData.settings.beatSnapAssist !== false,
+    playbackSpeed: saveData.settings.playbackSpeed || 1,
+  };
+
+  game.startLevel(levelNumber, lastLaunchOptions);
 }
 
 function refreshMenuSummary() {
@@ -262,9 +286,9 @@ function handleGameStateChange(state, payload) {
     document.getElementById('intro-story').textContent = cfg.storyIntro;
     document.getElementById('intro-meta').innerHTML = `
       <span>Stages: ${cfg.stages.length}</span>
-      <span>Attempts: ${cfg.maxAttempts}</span>
-      <span>Replays: ${Number.isFinite(cfg.replaysPerStage) ? cfg.replaysPerStage + '/stage' : 'Unlimited'}</span>
-      <span>Rhythm Mode: ${cfg.rhythmStrict ? 'Strict Pulse' : 'Guided'}</span>
+      <span>Attempts: ${payload.practiceMode ? '∞ (Practice)' : cfg.maxAttempts}</span>
+      <span>Replays: ${payload.practiceMode || !Number.isFinite(cfg.replaysPerStage) ? 'Unlimited' : cfg.replaysPerStage + '/stage'}</span>
+      <span>Seed: ${payload.seedLabel || 'Random'}</span>
     `;
     if (!dialogIntro.open) dialogIntro.showModal();
   } else if (state === GAME_STATES.PAUSED) {
@@ -296,6 +320,9 @@ function handleGameStateChange(state, payload) {
 }
 
 function recordCompletion(summary) {
+  if (summary.practiceMode) {
+    return;
+  }
   const lvlId = summary.level.id;
   const prev = saveData.progress.levels[lvlId];
   prev.completed = true;
@@ -317,22 +344,30 @@ function showResultModal({ isVictory, isGameOver, summary }) {
   const stats = document.getElementById('result-stats');
   const btnNext = document.getElementById('btn-res-next');
   const btnRetry = document.getElementById('btn-res-retry');
+  const btnCheckpoint = document.getElementById('btn-res-checkpoint');
+
+  btnCheckpoint.hidden = true;
 
   if (isGameOver) {
     kicker.textContent = 'Resonance Depleted';
     title.textContent = 'Harmony Disrupted';
     starsEl.textContent = '☆☆☆';
-    msg.textContent = 'Too many discordant steps destabilized the maze. Listen closely to the melody and try again!';
+    msg.textContent = summary.canRetryCheckpoint
+      ? `Continue from "${summary.checkpointStageName}" checkpoint (-150 score) or restart the full level.`
+      : 'Too many discordant steps destabilized the maze. Listen closely to the melody and try again!';
     stats.innerHTML = `
       <div><dt>Level</dt><dd>${summary.level.title}</dd></div>
       <div><dt>Score</dt><dd>${summary.score.toLocaleString()}</dd></div>
       <div><dt>Mistakes</dt><dd>${summary.mistakes}</dd></div>
-      <div><dt>Tip</dt><dd>Use Replay [R]</dd></div>
+      <div><dt>Seed</dt><dd>${summary.seedLabel || '—'}</dd></div>
     `;
     btnNext.hidden = true;
-    btnRetry.textContent = 'Retry Level';
+    btnCheckpoint.hidden = !summary.canRetryCheckpoint;
+    btnRetry.textContent = 'Restart Level';
   } else if (isVictory) {
-    kicker.textContent = 'Final Victory • All Four Realms Restored';
+    kicker.textContent = summary.practiceMode
+      ? 'Practice Victory • All Four Realms Restored'
+      : 'Final Victory • All Four Realms Restored';
     title.textContent = 'Harmonia Reborn!';
     starsEl.textContent = '★'.repeat(summary.stars) + '☆'.repeat(3 - summary.stars);
     msg.textContent =
@@ -341,25 +376,26 @@ function showResultModal({ isVictory, isGameOver, summary }) {
       <div><dt>Final Score</dt><dd>${summary.score.toLocaleString()}</dd></div>
       <div><dt>Rhythm Accuracy</dt><dd>${summary.accuracy}%</dd></div>
       <div><dt>Max Combo</dt><dd>${summary.maxCombo}x</dd></div>
-      <div><dt>Sound Fragments</dt><dd>${summary.fragmentsCollected}/${summary.totalFragments}</dd></div>
+      <div><dt>Seed</dt><dd>${summary.seedLabel || '—'}</dd></div>
     `;
     btnNext.hidden = true;
     btnRetry.textContent = 'Replay Finale';
   } else {
-    kicker.textContent = 'Realm Harmonized!';
+    kicker.textContent = summary.practiceMode ? 'Practice Run Complete!' : 'Realm Harmonized!';
     title.textContent = `${summary.level.title} Complete`;
     starsEl.textContent = '★'.repeat(summary.stars) + '☆'.repeat(3 - summary.stars);
-    msg.textContent =
-      summary.stars === 3
+    msg.textContent = summary.practiceMode
+      ? 'Great practice session! Disable Practice Mode to record official stars and unlock the next realm.'
+      : summary.stars === 3
         ? 'Masterful listening and rhythm precision! The pathway to the next realm shines brightly.'
         : 'Well navigated! Replay anytime to collect every Sound Fragment and earn 3 stars.';
     stats.innerHTML = `
       <div><dt>Level Score</dt><dd>${summary.score.toLocaleString()}</dd></div>
       <div><dt>Rhythm Accuracy</dt><dd>${summary.accuracy}%</dd></div>
       <div><dt>Mistakes</dt><dd>${summary.mistakes}</dd></div>
-      <div><dt>Fragments</dt><dd>${summary.fragmentsCollected}/${summary.totalFragments}</dd></div>
+      <div><dt>Seed</dt><dd>${summary.seedLabel || '—'}</dd></div>
     `;
-    btnNext.hidden = summary.level.id >= 4;
+    btnNext.hidden = summary.level.id >= 4 || summary.practiceMode;
     btnRetry.textContent = 'Play Again';
   }
 
@@ -376,6 +412,9 @@ function syncSettingsUI() {
   setSfx.value = String(s.sfxVolume);
   setMuted.checked = Boolean(s.muted);
   setTouch.checked = Boolean(s.showTouchControls);
+  setBeatSnap.checked = s.beatSnapAssist !== false;
+  setPractice.checked = Boolean(s.practiceMode);
+  setLevelsPractice.checked = Boolean(s.practiceMode);
 
   outMaster.textContent = `${Math.round(s.masterVolume * 100)}%`;
   outMusic.textContent = `${Math.round(s.musicVolume * 100)}%`;
@@ -395,6 +434,8 @@ function syncSettingsUI() {
 function updateSetting(patch) {
   Object.assign(saveData.settings, patch);
   audio.applySettings(saveData.settings);
+  if ('beatSnapAssist' in patch) game.beatSnapAssist = saveData.settings.beatSnapAssist !== false;
+  if ('practiceMode' in patch) game.setPracticeMode(Boolean(saveData.settings.practiceMode));
   persistSaveData(saveData);
   syncSettingsUI();
 }
@@ -404,6 +445,9 @@ setMusic.addEventListener('input', () => updateSetting({ musicVolume: Number(set
 setSfx.addEventListener('input', () => updateSetting({ sfxVolume: Number(setSfx.value) }));
 setMuted.addEventListener('change', () => updateSetting({ muted: setMuted.checked }));
 setTouch.addEventListener('change', () => updateSetting({ showTouchControls: setTouch.checked }));
+setBeatSnap.addEventListener('change', () => updateSetting({ beatSnapAssist: setBeatSnap.checked }));
+setPractice.addEventListener('change', () => updateSetting({ practiceMode: setPractice.checked }));
+setLevelsPractice.addEventListener('change', () => updateSetting({ practiceMode: setLevelsPractice.checked }));
 
 document.getElementById('btn-menu-mute').addEventListener('click', () => {
   audio.ensureContext();
@@ -422,8 +466,24 @@ document.getElementById('btn-play').addEventListener('click', () => {
   launchLevel(saveData.progress.unlockedLevel);
 });
 
+document.getElementById('btn-daily-challenge').addEventListener('click', () => {
+  audio.ensureContext();
+  const daily = getDailySeedInfo();
+  const lvl = Math.min(saveData.progress.unlockedLevel, 4);
+  launchLevel(lvl, { seed: daily.numericSeed, seedLabel: daily.label, isDaily: true, practiceMode: false });
+});
+
+document.getElementById('btn-seed-daily').addEventListener('click', () => {
+  inputSeed.value = getDailySeedInfo().label;
+});
+
+document.getElementById('btn-seed-random').addEventListener('click', () => {
+  inputSeed.value = String(Math.floor(1000 + Math.random() * 900000));
+});
+
 document.getElementById('btn-levels').addEventListener('click', () => {
   audio.ensureContext();
+  syncSettingsUI();
   populateLevelSelect();
   dialogLevels.showModal();
 });
@@ -443,6 +503,12 @@ document.getElementById('btn-intro-start').addEventListener('click', () => {
   dialogIntro.close();
   openTutorial(game.level?.config?.tutorialSteps);
   game.beginStagePlayback(false);
+});
+
+document.getElementById('btn-speed-toggle').addEventListener('click', () => {
+  audio.ensureContext();
+  const nextSpeed = game.togglePlaybackSpeed();
+  updateSetting({ playbackSpeed: nextSpeed });
 });
 
 document.getElementById('btn-replay-seq').addEventListener('click', () => {
@@ -481,9 +547,13 @@ document.getElementById('btn-pause-settings').addEventListener('click', () => {
 document.getElementById('btn-pause-menu').addEventListener('click', showMainMenu);
 
 document.getElementById('btn-res-menu').addEventListener('click', showMainMenu);
+document.getElementById('btn-res-checkpoint').addEventListener('click', () => {
+  dialogResult.close();
+  game.retryFromCheckpoint();
+});
 document.getElementById('btn-res-retry').addEventListener('click', () => {
   const curId = game.level?.config?.id || 1;
-  launchLevel(curId);
+  launchLevel(curId, lastLaunchOptions || {});
 });
 document.getElementById('btn-res-next').addEventListener('click', () => {
   const nextId = Math.min(4, (game.level?.config?.id || 1) + 1);
@@ -526,6 +596,13 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
+  if (e.code === 'KeyT') {
+    e.preventDefault();
+    const nextSpeed = game.togglePlaybackSpeed();
+    updateSetting({ playbackSpeed: nextSpeed });
+    return;
+  }
+
   if (e.code === 'KeyH') {
     e.preventDefault();
     game.requestHint();
@@ -554,8 +631,17 @@ window.addEventListener('blur', () => {
 });
 
 gameCanvas.addEventListener('pointerdown', (e) => {
+  if (e.button === 2 && game.practiceMode) {
+    e.preventDefault();
+    game.handleCanvasClick(e.clientX, e.clientY, { preview: true });
+    return;
+  }
   if (e.button !== 0 && e.pointerType === 'mouse') return;
-  game.handleCanvasClick(e.clientX, e.clientY);
+  game.handleCanvasClick(e.clientX, e.clientY, { altKey: e.altKey });
+});
+
+gameCanvas.addEventListener('contextmenu', (e) => {
+  if (game.practiceMode) e.preventDefault();
 });
 
 // Touch D-pad bindings

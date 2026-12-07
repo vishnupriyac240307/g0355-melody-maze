@@ -33,6 +33,9 @@
         </button>
 
         <div class="menu-secondary-row">
+          <button type="button" id="btn-daily-challenge" class="btn btn-glass btn-daily">
+            <span aria-hidden="true">&#9733;</span> <span id="btn-daily-label">Daily Melody</span>
+          </button>
           <button type="button" id="btn-levels" class="btn btn-glass">
             <span aria-hidden="true">&#9835;</span> Level Select
           </button>
@@ -94,6 +97,9 @@
           <span id="hud-score" class="stat-value">0</span>
         </div>
         <div class="hud-action-buttons">
+          <button type="button" id="btn-speed-toggle" class="btn btn-icon-pill" title="Toggle Playback Speed 1× / 0.75× (T)" aria-pressed="false">
+            1&times;
+          </button>
           <button type="button" id="btn-replay-seq" class="btn btn-icon-pill" title="Replay Melody (R)">
             <span aria-hidden="true">&#8635;</span> Replay <span class="count-tag" id="hud-replays-left">&infin;</span>
           </button>
@@ -123,6 +129,7 @@
           </div>
         </div>
         <div class="hud-extra-pills">
+          <span class="mini-pill mini-pill-mode" id="hud-mode-pill" hidden></span>
           <span class="mini-pill" id="hud-fragments">Fragments: 0/0</span>
           <span class="mini-pill" id="hud-conduits" hidden>Conduits: 0/2</span>
           <span class="mini-pill" id="hud-combo">Combo: x1</span>
@@ -184,6 +191,18 @@
         <button type="submit" class="btn btn-icon-only" aria-label="Close Level Select">&times;</button>
       </form>
     </div>
+    <div class="seed-mode-bar">
+      <div class="seed-input-group">
+        <label for="input-seed" class="seed-label">Run Seed:</label>
+        <input id="input-seed" type="text" class="seed-input" placeholder="Random or e.g. MELODY-7" maxlength="18">
+        <button type="button" id="btn-seed-daily" class="btn btn-small btn-glass">Daily</button>
+        <button type="button" id="btn-seed-random" class="btn btn-small btn-glass">Random</button>
+      </div>
+      <label class="setting-toggle seed-practice-toggle" for="set-levels-practice">
+        <input id="set-levels-practice" type="checkbox">
+        <span>Practice Mode (&infin; Attempts/Hints + Alt/Right-Click Note Preview)</span>
+      </label>
+    </div>
     <div id="level-cards-grid" class="level-cards-grid"></div>
   </dialog>
 
@@ -207,6 +226,7 @@
         <span><kbd>Shift</kbd> Run</span>
         <span><kbd>Space</kbd> Pulse Note</span>
         <span><kbd>R</kbd> Replay Melody</span>
+        <span><kbd>T</kbd> 0.75&times; Slow Tempo</span>
         <span><kbd>H</kbd> Stage Hint</span>
         <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
       </div>
@@ -247,6 +267,14 @@
       <label class="setting-toggle" for="set-touch">
         <input id="set-touch" type="checkbox">
         <span>Show On-Screen Touch Controls</span>
+      </label>
+      <label class="setting-toggle" for="set-beatsnap">
+        <input id="set-beatsnap" type="checkbox" checked>
+        <span>Click/Tap Beat-Snap Assist (Levels 3 &amp; 4)</span>
+      </label>
+      <label class="setting-toggle" for="set-practice">
+        <input id="set-practice" type="checkbox">
+        <span>Practice Ear-Training Mode (&infin; Attempts &amp; Note Preview)</span>
       </label>
       <form method="dialog" class="dialog-footer">
         <button type="submit" class="btn btn-primary" autofocus>Save &amp; Close</button>
@@ -290,6 +318,7 @@
     <dl class="result-stats" id="result-stats"></dl>
     <div class="dialog-footer" id="result-actions">
       <button type="button" id="btn-res-menu" class="btn btn-glass">Main Menu</button>
+      <button type="button" id="btn-res-checkpoint" class="btn btn-primary" hidden>Retry from Checkpoint</button>
       <button type="button" id="btn-res-retry" class="btn btn-glass">Play Again</button>
       <button type="button" id="btn-res-next" class="btn btn-primary" autofocus>Next Realm &#9654;</button>
     </div>

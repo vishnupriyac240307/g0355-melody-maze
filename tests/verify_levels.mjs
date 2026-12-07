@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { TILES } from '../src/core/constants.js';
 import { getReachableSet } from '../src/core/pathfinder.js';
 import { calculateStarRating } from '../src/core/state.js';
+import { normalizeSeed, getDailySeedInfo } from '../src/core/sequenceGen.js';
 import { LEVEL_CONFIGS } from '../src/levels/levelConfigs.js';
 import { buildLevelRuntime } from '../src/levels/mazeBuilder.js';
 
@@ -208,6 +209,17 @@ function runVerification() {
   assert.equal(calculateStarRating({ accuracy: 78, mistakes: 2, fragmentsCollected: 2, totalFragments: 5 }), 2);
   assert.equal(calculateStarRating({ accuracy: 55, mistakes: 4, fragmentsCollected: 0, totalFragments: 5 }), 1);
   console.log('PASS Star rating & scoring calculations verified!');
+
+  // Verify deterministic seed normalization & Daily seed helper
+  const s1 = normalizeSeed('MELODY-7');
+  const s2 = normalizeSeed('melody-7');
+  assert.equal(s1.numericSeed, s2.numericSeed);
+  assert.equal(s1.label, 'MELODY-7');
+  const d1 = getDailySeedInfo(new Date('2026-12-07T06:00:00Z'));
+  const d2 = getDailySeedInfo(new Date('2026-12-07T14:00:00Z'));
+  assert.equal(d1.numericSeed, d2.numericSeed);
+  assert.equal(d1.label, 'DAILY-20261207');
+  console.log('PASS Deterministic seed & Daily Melody challenge helpers verified!');
 }
 
 runVerification();

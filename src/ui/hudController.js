@@ -21,6 +21,8 @@ export class HudController {
     this.btnReplay = document.getElementById('btn-replay-seq');
     this.elHintsLeft = document.getElementById('hud-hints-left');
     this.btnHint = document.getElementById('btn-hint');
+    this.btnSpeed = document.getElementById('btn-speed-toggle');
+    this.elModePill = document.getElementById('hud-mode-pill');
     this.elHintBanner = document.getElementById('hint-banner');
     this.elHintText = document.getElementById('hint-banner-text');
     this.elBeatCursor = document.getElementById('hud-beat-cursor');
@@ -40,12 +42,29 @@ export class HudController {
     this.elStageName.textContent = `${hud.stageName} (${hud.stageIndex + 1}/${hud.totalStages})`;
     this.elBpm.textContent = `${hud.bpm} BPM`;
 
-    this.elAttempts.textContent = `${hud.attemptsLeft}/${hud.maxAttempts}`;
+    this.elAttempts.textContent = Number.isFinite(hud.attemptsLeft)
+      ? `${hud.attemptsLeft}/${hud.maxAttempts}`
+      : '∞';
     this.elMistakes.textContent = String(hud.mistakes);
     this.elAccuracy.textContent = `${hud.accuracy}%`;
     this.elScore.textContent = hud.score.toLocaleString();
     this.elFragments.textContent = `Fragments: ${hud.fragmentsCollected}/${hud.totalFragments}`;
     this.elCombo.textContent = `Combo: x${1 + Math.min(4, Math.floor(Math.max(0, hud.combo - 1) / 2)) * 0.25}`;
+
+    const speed = hud.playbackSpeed || 1;
+    this.btnSpeed.textContent = speed === 0.75 ? '0.75×' : '1×';
+    this.btnSpeed.setAttribute('aria-pressed', String(speed === 0.75));
+
+    const modeTags = [];
+    if (hud.practiceMode) modeTags.push('Practice');
+    if (hud.isDaily) modeTags.push('Daily');
+    else if (hud.seedLabel) modeTags.push(`Seed ${hud.seedLabel}`);
+    if (modeTags.length > 0) {
+      this.elModePill.hidden = false;
+      this.elModePill.textContent = modeTags.join(' • ');
+    } else {
+      this.elModePill.hidden = true;
+    }
 
     if (hud.totalConduits > 0) {
       this.elConduits.hidden = false;
@@ -79,8 +98,9 @@ export class HudController {
       const activeIdx = hud.activePlaybackNote?.index;
       if (activeIdx !== undefined && hud.sequence.steps[activeIdx]) {
         const def = NOTE_DEFS[hud.sequence.steps[activeIdx].note];
+        const speedSuffix = hud.playbackSpeed === 0.75 ? ' (0.75× Slow)' : '';
         this.elCurrentNote.textContent = `Playing: ${def.glyph} ${def.label}`;
-        this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}`;
+        this.elPlaybackText.textContent = `Playing Note ${activeIdx + 1}/${hud.sequence.steps.length}: ${def.glyph} ${def.label}${speedSuffix}`;
       } else {
         this.elCurrentNote.textContent = 'Listen...';
         this.elPlaybackText.textContent = 'Listening to the Melody Sequence...';

@@ -10,7 +10,8 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 
 - **Real-Time Web Audio Synthesizer & Scheduler**: Generates original polyphonic instrument tones (`garden` harp/celesta, `temple` marimba/bell, `labyrinth` synth lead, `harmonia` symphonic choir), ambient background music, stereo feedback reverb, echo distractors, bass harmony layers, and synchronized SFX with zero external copyrighted audio files.
 - **Music-Driven Maze Gameplay**: Every generated musical sequence maps 1:1 onto branching physical maze corridors, glowing Note Pads, and locked Harmonic Gates. Stepping on the right note unlocks the pathway ahead; wrong choices trigger discordant warnings, penalties, or traps.
-- **Rhythm & Timing Recognition**: Supports `Quick (♪)`, `Steady (♩)`, and `Hold (𝅗𝅥)` notes with a live BPM beat clock, shrinking visual pulse rings, and fair timing tolerance windows (`PERFECT` / `GOOD`).
+- **Rhythm & Timing Recognition**: Supports `Quick (♪)`, `Steady (♩)`, and `Hold (𝅗𝅥)` notes with a live BPM beat clock, shrinking visual pulse rings, optional **Click/Tap Beat-Snap Assist**, and fair timing tolerance windows (`PERFECT` / `GOOD`).
+- **Practice Mode, Slow Tempo & Daily Seeds**: Toggle **0.75× Slow Playback (`T`)** anytime, practice with unlimited attempts/replays/hints and Right-Click/`Alt+Click` Note Preview, retry from the last **Checkpoint Fountain**, or play seeded **Daily Melody** and custom remix runs.
 - **Melody Explorer Character**: Custom Canvas character with 7 animation states (`idle`, `walk`, `run`, `select`, `celebrate`, `error`, `victory`), smooth corner-assisted collision, and click/tap A* pathfinding.
 - **Complete Progression & Persistence**: Combo multipliers, rhythm accuracy tracking, collectible Sound Fragments, 1–3 star level ratings, and local best-score saving.
 - **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
@@ -41,8 +42,10 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 | `W A S D` or `Arrow Keys` | Move the Melody Explorer |
 | `Shift` (hold) | Run faster |
 | `Space` | Pulse / Trigger active Note Pad |
-| `Left Click / Tap` on Maze | Pathfind & walk to tile (click current tile to Pulse) |
+| `Left Click / Tap` on Maze | Pathfind & walk to tile (snaps to beat on strict Note Pads; click current tile to Pulse) |
+| `Right Click` / `Alt+Click` | Preview Note Pad pitch (in Practice Mode) |
 | `R` | Replay current stage melody (when replays remain) |
+| `T` | Toggle `1×` / `0.75×` Slow Playback tempo |
 | `H` | Show Stage Hint / Clue (plays note, highlights slot, shows golden trail) |
 | `P` or `Esc` | Pause / Resume game |
 | On-Screen D-Pad | Touch movement, Run toggle, and Pulse button |

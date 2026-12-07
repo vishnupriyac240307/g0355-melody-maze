@@ -13,6 +13,10 @@ export function createDefaultSettings() {
     muted: false,
     visualHints: true,
     reducedMotion: false,
+    beatSnapAssist: true,
+    playbackSpeed: 1,
+    practiceMode: false,
+    showTouchControls: false,
   };
 }
 

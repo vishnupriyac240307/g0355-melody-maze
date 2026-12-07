@@ -15,6 +15,45 @@ function createRng(seed) {
 }
 
 /**
+ * Converts a string or numeric seed into a deterministic 32-bit integer seed and clean label.
+ */
+export function normalizeSeed(seedInput) {
+  if (typeof seedInput === 'number' && Number.isFinite(seedInput)) {
+    const num = Math.abs(Math.trunc(seedInput)) || 1337;
+    return { numericSeed: num >>> 0, label: `#${num}` };
+  }
+  const raw = String(seedInput || '').trim();
+  if (!raw) {
+    const num = Math.floor(1000 + Math.random() * 900000);
+    return { numericSeed: num >>> 0, label: `#${num}` };
+  }
+  if (/^\d+$/.test(raw)) {
+    const num = Number(raw) || 1337;
+    return { numericSeed: num >>> 0, label: `#${num}` };
+  }
+  const upper = raw.toUpperCase().slice(0, 18);
+  let hash = 2166136261;
+  for (let i = 0; i < upper.length; i++) {
+    hash ^= upper.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return { numericSeed: hash >>> 0, label: upper };
+}
+
+/**
+ * Returns today's deterministic Daily Challenge seed.
+ */
+export function getDailySeedInfo(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  const dateKey = `${y}-${m}-${d}`;
+  const label = `DAILY-${y}${m}${d}`;
+  const { numericSeed } = normalizeSeed(label);
+  return { dateKey, label, numericSeed };
+}
+
+/**
  * Generates a musical sequence for a single stage in a level.
  *
  * @param {object} options

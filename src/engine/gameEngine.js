@@ -47,6 +47,14 @@ export class GameEngine {
     this.activeHint = null;
     this.revealedHintSteps = new Set();
     this.attemptsLeft = 6;
+    this.practiceMode = false;
+    this.playbackSpeed = 1;
+    this.beatSnapAssist = true;
+    this.pendingBeatSnap = null;
+    this.lastCheckpointSnapshot = null;
+    this.seedValue = 0;
+    this.seedLabel = '';
+    this.isDailyRun = false;
     this.mistakes = 0;
     this.stageMistakes = 0;
     this.score = 0;
@@ -102,21 +110,32 @@ export class GameEngine {
     this.emitHud();
   }
 
-  startLevel(levelNumber, seed = Date.now()) {
+  startLevel(levelNumber, options = {}) {
+    const opts = typeof options === 'number' ? { seed: options } : (options || {});
+    const seed = opts.seed ?? Date.now();
     const cfg = LEVEL_CONFIGS.find((l) => l.id === levelNumber) || LEVEL_CONFIGS[0];
     this.levelIndex = LEVEL_CONFIGS.indexOf(cfg);
     this.level = buildLevelRuntime(cfg, seed);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
 
+    this.seedValue = seed;
+    this.seedLabel = opts.seedLabel || `#${seed}`;
+    this.isDailyRun = Boolean(opts.isDaily);
+    this.practiceMode = Boolean(opts.practiceMode);
+    this.playbackSpeed = opts.playbackSpeed === 0.75 ? 0.75 : 1;
+    this.beatSnapAssist = opts.beatSnapAssist !== undefined ? Boolean(opts.beatSnapAssist) : true;
+    this.pendingBeatSnap = null;
+    this.lastCheckpointSnapshot = null;
+
     this.currentStage = 0;
     this.currentStep = 0;
     this.currentBpm = cfg.stages[0].bpm;
-    this.replaysLeft = cfg.replaysPerStage;
-    this.hintsLeft = cfg.hintsPerStage ?? 2;
+    this.replaysLeft = this.practiceMode ? Infinity : cfg.replaysPerStage;
+    this.hintsLeft = this.practiceMode ? Infinity : (cfg.hintsPerStage ?? 2);
     this.hintsUsed = 0;
     this.activeHint = null;
     this.revealedHintSteps = new Set();
-    this.attemptsLeft = cfg.maxAttempts;
+    this.attemptsLeft = this.practiceMode ? Infinity : cfg.maxAttempts;
     this.mistakes = 0;
     this.stageMistakes = 0;
     this.score = 0;
@@ -139,7 +158,40 @@ export class GameEngine {
     this.audio.ensureContext();
     this.audio.startAmbience(cfg.theme, this.currentBpm);
 
-    this.setState(GAME_STATES.INTRO, { level: cfg });
+    this.setState(GAME_STATES.INTRO, {
+      level: cfg,
+      seedLabel: this.seedLabel,
+      isDaily: this.isDailyRun,
+      practiceMode: this.practiceMode,
+    });
+  }
+
+  togglePlaybackSpeed() {
+    this.playbackSpeed = this.playbackSpeed === 1 ? 0.75 : 1;
+    this.spawnFloatingText(
+      this.player?.x ?? 4,
+      (this.player?.y ?? 4) - 0.8,
+      `Playback ${this.playbackSpeed}×`,
+      '#38bdf8'
+    );
+    this.emitHud();
+    return this.playbackSpeed;
+  }
+
+  setPracticeMode(enabled) {
+    this.practiceMode = Boolean(enabled);
+    if (this.level) {
+      if (this.practiceMode) {
+        this.attemptsLeft = Infinity;
+        this.replaysLeft = Infinity;
+        this.hintsLeft = Infinity;
+      } else {
+        this.attemptsLeft = Math.min(this.level.config.maxAttempts, this.attemptsLeft === Infinity ? this.level.config.maxAttempts : this.attemptsLeft);
+        this.replaysLeft = this.level.config.replaysPerStage;
+        this.hintsLeft = this.level.config.hintsPerStage ?? 2;
+      }
+      this.emitHud();
+    }
   }
 
   beginStagePlayback(isReplay = false) {
@@ -149,25 +201,28 @@ export class GameEngine {
         this.spawnFloatingText(this.player.x, this.player.y - 0.8, 'No Replays Left!', '#fb7185');
         return;
       }
-      if (Number.isFinite(this.replaysLeft)) this.replaysLeft--;
+      if (!this.practiceMode && Number.isFinite(this.replaysLeft)) this.replaysLeft--;
     }
 
     const stageCfg = this.level.config.stages[this.currentStage];
     const seqData = this.level.stageSequences[this.currentStage];
+    const playbackBpm = Math.round(stageCfg.bpm * this.playbackSpeed);
     this.currentBpm = stageCfg.bpm;
+    this.pendingBeatSnap = null;
     this.player.clearPath();
 
     this.setState(GAME_STATES.PLAYBACK, {
       stage: stageCfg,
       sequence: seqData,
       isReplay,
+      playbackSpeed: this.playbackSpeed,
     });
 
-    this.onAnnounce?.(`Playing melody for ${stageCfg.name}`);
+    this.onAnnounce?.(`Playing melody for ${stageCfg.name} at ${this.playbackSpeed}x speed`);
 
     this.audio.playSequence(seqData, {
       timbre: this.level.config.timbre,
-      bpm: stageCfg.bpm,
+      bpm: playbackBpm,
       onNoteEvent: (evt) => {
         if (evt.type === 'lead') {
           this.activePlaybackNote = {
@@ -336,12 +391,21 @@ export class GameEngine {
     }
   }
 
-  handleCanvasClick(clientX, clientY) {
+  handleCanvasClick(clientX, clientY, options = {}) {
     if (!this.level || this.state !== GAME_STATES.PLAYING) return;
     this.audio.ensureContext();
     const tile = this.renderer.screenToWorldTile(clientX, clientY);
     if (tile.x < 0 || tile.y < 0 || tile.x >= this.level.width || tile.y >= this.level.height) return;
 
+    const clickedPad = this.level.padLookup.get(`${tile.x},${tile.y}`);
+    if ((options.preview || (options.altKey && this.practiceMode)) && clickedPad) {
+      this.audio.playNoteNow(clickedPad.note, this.level.config.timbre, 0.5, 0.36);
+      this.spawnNoteBurst(clickedPad.x + 0.5, clickedPad.y + 0.5, clickedPad.color, 6);
+      this.spawnFloatingText(clickedPad.x + 0.5, clickedPad.y + 0.2, `Preview ${clickedPad.label}`, clickedPad.color);
+      return;
+    }
+
+    this.pendingBeatSnap = null;
     const pt = this.player.getTile();
     if (tile.x === pt.x && tile.y === pt.y) {
       this.triggerResonateAction();
@@ -359,7 +423,21 @@ export class GameEngine {
     );
 
     if (path && path.length > 0) {
-      this.player.setPath(path);
+      // Beat-Snap Assist: when clicking an unsolved Note Pad in strict rhythm levels,
+      // stop 1 tile before the pad and step onto it automatically on the next beat!
+      if (
+        this.beatSnapAssist &&
+        this.level.config.rhythmStrict &&
+        clickedPad &&
+        !clickedPad.solved &&
+        clickedPad.rhythm !== 'hold'
+      ) {
+        const approach = path.slice(0, -1);
+        this.player.setPath(approach);
+        this.pendingBeatSnap = { pad: clickedPad, announced: false };
+      } else {
+        this.player.setPath(path);
+      }
     } else {
       this.spawnFloatingText(tile.x + 0.5, tile.y + 0.3, 'Blocked', '#94a3b8');
     }
@@ -504,6 +582,26 @@ export class GameEngine {
 
     if (this.state === GAME_STATES.PLAYING) {
       const inputDir = this.getInputDirection();
+      if (Math.abs(inputDir.x) > 0.05 || Math.abs(inputDir.y) > 0.05) {
+        this.pendingBeatSnap = null;
+      }
+
+      if (this.pendingBeatSnap && this.player.pathQueue.length === 0) {
+        const { pad } = this.pendingBeatSnap;
+        const beatDist =
+          pad.rhythm === 'fast'
+            ? Math.min((this.beatPhase * 2) % 1, 1 - ((this.beatPhase * 2) % 1)) * 0.5
+            : Math.min(this.beatPhase, 1 - this.beatPhase);
+        if (!this.pendingBeatSnap.announced) {
+          this.pendingBeatSnap.announced = true;
+          this.spawnFloatingText(pad.x + 0.5, pad.y + 0.15, 'Snapping to Beat...', '#22d3ee');
+        }
+        if (beatDist <= 0.14) {
+          this.player.setPath([{ x: pad.x, y: pad.y }]);
+          this.pendingBeatSnap = null;
+        }
+      }
+
       const wantRun = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touchRun;
       this.player.update(dt, inputDir, wantRun, (x, y, r) => this.canPlayerOccupy(x, y, r));
       this.checkWorldInteractions(dt);
@@ -662,9 +760,24 @@ export class GameEngine {
         this.currentStage = cp.stageIndex;
         this.currentStep = 0;
         this.stageMistakes = 0;
-        this.replaysLeft = this.level.config.replaysPerStage;
-        this.hintsLeft = this.level.config.hintsPerStage ?? 2;
+        this.replaysLeft = this.practiceMode ? Infinity : this.level.config.replaysPerStage;
+        this.hintsLeft = this.practiceMode ? Infinity : (this.level.config.hintsPerStage ?? 2);
         this.activeHint = null;
+        this.lastCheckpointSnapshot = {
+          stageIndex: cp.stageIndex,
+          x: cp.x,
+          y: cp.y,
+          score: this.score,
+          mistakes: this.mistakes,
+          maxCombo: this.maxCombo,
+          fragmentsCollected: this.fragmentsCollected,
+          rhythmSamples: [...this.rhythmSamples],
+          solvedPadIds: this.level.pads.filter((p) => p.solved).map((p) => p.id),
+          openGateIds: this.level.gates.filter((g) => g.open).map((g) => g.id),
+          activatedConduitIds: this.level.conduits.filter((c) => c.activated).map((c) => c.id),
+          collectedFragmentIds: this.level.fragments.filter((f) => f.collected).map((f) => f.id),
+          reachedCheckpointStages: this.level.checkpoints.filter((c) => c.reached).map((c) => c.stageIndex),
+        };
         this.spawnNoteBurst(cp.x + 0.5, cp.y + 0.5, '#38bdf8', 14);
         this.spawnFloatingText(cp.x + 0.5, cp.y + 0.2, 'Checkpoint! New Melody', '#38bdf8');
         this.beginStagePlayback(false);
@@ -836,29 +949,94 @@ export class GameEngine {
     this.mistakes++;
     this.stageMistakes++;
     this.combo = 0;
-    this.attemptsLeft = Math.max(0, this.attemptsLeft - 1);
+    if (!this.practiceMode && Number.isFinite(this.attemptsLeft)) {
+      this.attemptsLeft = Math.max(0, this.attemptsLeft - 1);
+    }
     this.player.invulnTimer = 1.0;
     this.player.triggerAnim(PLAYER_ANIMS.ERROR, 0.5);
     this.renderer.triggerShake(7, 0.28);
 
     if (pushToSafe) {
+      this.pendingBeatSnap = null;
       this.player.clearPath();
       this.player.setPositionTile(this.player.safeTile.x, this.player.safeTile.y);
     }
 
+    const attemptsText = Number.isFinite(this.attemptsLeft) ? this.attemptsLeft : 'Unlimited';
     this.spawnFloatingText(this.player.x, this.player.y - 0.6, label, '#fb7185');
-    this.onAnnounce?.(`${label} Remaining attempts: ${this.attemptsLeft}`);
+    this.onAnnounce?.(`${label} Remaining attempts: ${attemptsText}`);
 
-    if (this.attemptsLeft <= 0) {
+    if (!this.practiceMode && this.attemptsLeft <= 0) {
       this.audio.stopAmbience();
+      const cpStageName = this.lastCheckpointSnapshot
+        ? this.level.config.stages[this.lastCheckpointSnapshot.stageIndex]?.name
+        : null;
       this.setState(GAME_STATES.GAME_OVER, {
         level: this.level.config,
         score: this.score,
         mistakes: this.mistakes,
+        seedLabel: this.seedLabel,
+        canRetryCheckpoint: Boolean(this.lastCheckpointSnapshot),
+        checkpointStageName: cpStageName,
       });
     } else {
       this.emitHud();
     }
+  }
+
+  retryFromCheckpoint() {
+    if (!this.level || !this.lastCheckpointSnapshot) return false;
+    const snap = this.lastCheckpointSnapshot;
+    const solvedSet = new Set(snap.solvedPadIds);
+    const gateSet = new Set(snap.openGateIds);
+    const conduitSet = new Set(snap.activatedConduitIds);
+    const fragSet = new Set(snap.collectedFragmentIds);
+    const cpSet = new Set(snap.reachedCheckpointStages);
+
+    for (const pad of this.level.pads) {
+      pad.solved = solvedSet.has(pad.id);
+      pad.wrongFlash = 0;
+      pad.holdProgress = 0;
+    }
+    for (const gate of this.level.gates) {
+      gate.open = gateSet.has(gate.id);
+      gate.pendingConduits = false;
+    }
+    for (const tg of this.level.timedGates) {
+      tg.open = false;
+      tg.remainingSec = 0;
+    }
+    for (const c of this.level.conduits) {
+      c.activated = conduitSet.has(c.id);
+    }
+    for (const f of this.level.fragments) {
+      f.collected = fragSet.has(f.id);
+    }
+    for (const cp of this.level.checkpoints) {
+      cp.reached = cpSet.has(cp.stageIndex);
+    }
+
+    this.currentStage = snap.stageIndex;
+    this.currentStep = 0;
+    this.stageMistakes = 0;
+    this.combo = 0;
+    this.score = Math.max(0, snap.score - 150);
+    this.fragmentsCollected = snap.fragmentsCollected;
+    this.rhythmSamples = [...snap.rhythmSamples];
+    this.attemptsLeft = this.practiceMode ? Infinity : Math.max(2, Math.ceil(this.level.config.maxAttempts / 2));
+    this.replaysLeft = this.practiceMode ? Infinity : this.level.config.replaysPerStage;
+    this.hintsLeft = this.practiceMode ? Infinity : (this.level.config.hintsPerStage ?? 2);
+    this.activeHint = null;
+    this.pendingBeatSnap = null;
+    this.activePadCooldownKey = null;
+
+    this.player.setPositionTile(snap.x, snap.y);
+    const stageCfg = this.level.config.stages[this.currentStage];
+    this.currentBpm = stageCfg.bpm;
+    this.audio.ensureContext();
+    this.audio.startAmbience(this.level.config.theme, this.currentBpm);
+    this.beginStagePlayback(false);
+    return true;
   }
 
   onReachExit() {
@@ -879,7 +1057,9 @@ export class GameEngine {
   }
 
   finishLevelCompletion(isFinalVictory) {
-    const attemptBonus = this.attemptsLeft * SCORING.ATTEMPT_REMAINING_BONUS;
+    const attemptBonus = Number.isFinite(this.attemptsLeft)
+      ? this.attemptsLeft * SCORING.ATTEMPT_REMAINING_BONUS
+      : 0;
     this.score += SCORING.LEVEL_COMPLETE_BASE + attemptBonus;
 
     const accuracy = this.getRhythmAccuracy();
@@ -900,6 +1080,9 @@ export class GameEngine {
       fragmentsCollected: this.fragmentsCollected,
       totalFragments: this.level.fragments.length,
       attemptBonus,
+      practiceMode: this.practiceMode,
+      seedLabel: this.seedLabel,
+      isDaily: this.isDailyRun,
     };
 
     this.setState(isFinalVictory ? GAME_STATES.VICTORY : GAME_STATES.LEVEL_COMPLETE, summary);
@@ -962,6 +1145,12 @@ export class GameEngine {
       hintsLeft: this.hintsLeft,
       activeHint: this.activeHint,
       revealedHintSteps: this.revealedHintSteps,
+      playbackSpeed: this.playbackSpeed,
+      practiceMode: this.practiceMode,
+      beatSnapAssist: this.beatSnapAssist,
+      pendingBeatSnap: this.pendingBeatSnap,
+      seedLabel: this.seedLabel,
+      isDaily: this.isDailyRun,
       score: this.score,
       combo: this.combo,
       accuracy: this.getRhythmAccuracy(),
