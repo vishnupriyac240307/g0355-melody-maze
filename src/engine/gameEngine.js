@@ -72,6 +72,7 @@ export class GameEngine {
 
     this.particles = [];
     this.floatingTexts = [];
+    this.playbackRipples = [];
 
     this.keys = new Set();
     this.touchDir = { x: 0, y: 0 };
@@ -150,6 +151,7 @@ export class GameEngine {
     this.victoryAnimTimer = 0;
     this.particles = [];
     this.floatingTexts = [];
+    this.playbackRipples = [];
     this.beatPhase = 0;
     this.lastBeatNumber = -1;
     this.renderer.camX = 0;
@@ -232,10 +234,37 @@ export class GameEngine {
             rhythm: evt.step.rhythm,
           };
           this.playbackHighlightTimer = (evt.durationMs || 350) / 1000;
-          this.spawnNoteBurst(this.player.x, this.player.y - 0.4, NOTE_DEFS[evt.step.note]?.color || '#38bdf8', 5);
+          const noteColor = NOTE_DEFS[evt.step.note]?.color || '#38bdf8';
+          this.spawnNoteBurst(this.player.x, this.player.y - 0.4, noteColor, 5);
+          this.playbackRipples.push({
+            kind: 'lead',
+            x: this.player.x,
+            y: this.player.y,
+            color: noteColor,
+            life: 0.75,
+            maxLife: 0.75,
+          });
+          if (evt.bassNote) {
+            this.playbackRipples.push({
+              kind: 'bass',
+              x: this.player.x,
+              y: this.player.y,
+              color: '#818cf8',
+              life: 0.85,
+              maxLife: 0.85,
+            });
+          }
           this.emitHud();
         } else if (evt.type === 'echo') {
           this.spawnFloatingText(this.player.x + 0.6, this.player.y - 0.9, 'Echo~', '#c084fc');
+          this.playbackRipples.push({
+            kind: 'echo',
+            x: this.player.x + 0.45,
+            y: this.player.y - 0.25,
+            color: '#c084fc',
+            life: 0.65,
+            maxLife: 0.65,
+          });
         }
       },
       onComplete: () => {
@@ -538,6 +567,10 @@ export class GameEngine {
       ft.y -= 0.75 * dt;
       ft.life -= dt;
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+    for (let i = this.playbackRipples.length - 1; i >= 0; i--) {
+      this.playbackRipples[i].life -= dt;
+      if (this.playbackRipples[i].life <= 0) this.playbackRipples.splice(i, 1);
     }
 
     if (!this.level) return;

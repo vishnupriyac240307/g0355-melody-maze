@@ -286,6 +286,7 @@ export class AudioEngine {
           type: 'lead',
           index: idx,
           step,
+          bassNote: step.bassNote || null,
           durationMs: durSec * 1000,
         });
       }, delayMs);

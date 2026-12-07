@@ -178,7 +178,8 @@ export class MazeRenderer {
     // 7. Player Character (Melody Explorer)
     this.drawPlayer(ctx, player, time, beatPhase, game.state);
 
-    // 8. Particles & Floating Callout Texts
+    // 8. Playback Ripples, Particles & Floating Callout Texts
+    this.drawPlaybackRipples(ctx, game.playbackRipples || []);
     this.drawParticles(ctx, particles);
     this.drawFloatingTexts(ctx, floatingTexts);
 
@@ -839,6 +840,49 @@ export class MazeRenderer {
     ctx.fill();
 
     ctx.restore();
+  }
+
+  drawPlaybackRipples(ctx, ripples) {
+    for (const r of ripples) {
+      const progress = 1 - r.life / r.maxLife;
+      const alpha = Math.max(0, r.life / r.maxLife);
+      const px = r.x * TILE_SIZE;
+      const py = r.y * TILE_SIZE;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (r.kind === 'lead') {
+        const rad = 16 + progress * 54;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = r.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (r.kind === 'echo') {
+        const rad = 12 + progress * 44;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (r.kind === 'bass') {
+        // Deep horizontal sub-wave bars beneath explorer
+        ctx.fillStyle = r.color;
+        const spread = 14 + progress * 28;
+        const barH = 5 * (1 - progress * 0.5);
+        ctx.fillRect(px - spread, py + 18, spread * 2, barH);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(px, py + 12, 18 + progress * 46, 8 + progress * 18, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
   }
 
   drawParticles(ctx, particles) {
