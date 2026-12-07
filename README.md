@@ -108,3 +108,6 @@ No build step or external runtime dependencies are required—the project uses s
    ```bash
    npm test
    ```
+
+5. **GitHub Pages Deployment**:
+   The included `.github/workflows/pages.yml` workflow automatically runs `npm test` on every push to `main` and publishes the static site to GitHub Pages when Pages is enabled in repository Settings (`Source: GitHub Actions`).
