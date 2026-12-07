@@ -5,6 +5,6 @@
   "private": true,
   "description": "G0355 – Melody Maze: 2D Rhythm Puzzle Game built with HTML5 Canvas and Web Audio API",
   "scripts": {
-    "test": "node tests/verify_levels.mjs"
+    "test": "node tests/verify_levels.mjs && node tests/verify_gameplay.mjs"
   }
 }
