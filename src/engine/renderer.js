@@ -301,13 +301,48 @@ export class MazeRenderer {
           }
 
           if (theme === 'labyrinth') {
-            ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
             ctx.lineWidth = 1;
             ctx.strokeRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 14);
+            if ((x * 3 + y * 5) % 7 === 0) {
+              const pulse = 0.35 + 0.45 * Math.sin(time * 4 + x + y);
+              ctx.fillStyle = `rgba(34, 211, 238, ${pulse})`;
+              ctx.beginPath();
+              ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2 - 2, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
           } else if (theme === 'temple' && (x + y) % 5 === 0) {
-            ctx.fillStyle = 'rgba(192, 132, 252, 0.22)';
+            // Flickering Temple Rune Torch
+            const flicker = 0.6 + 0.3 * Math.sin(time * 9 + x * 2);
+            ctx.fillStyle = `rgba(45, 212, 191, ${0.22 * flicker})`;
             ctx.beginPath();
-            ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2 - 2, 4, 0, Math.PI * 2);
+            ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2 - 3, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(232, 121, 249, ${0.85 * flicker})`;
+            ctx.beginPath();
+            ctx.arc(px + TILE_SIZE / 2, py + TILE_SIZE / 2 - 3, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (theme === 'harmonia' && (x + y) % 4 === 0) {
+            // Royal golden palace filigree diamond
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(px + TILE_SIZE / 2, py + 8);
+            ctx.lineTo(px + TILE_SIZE - 10, py + TILE_SIZE / 2 - 2);
+            ctx.lineTo(px + TILE_SIZE / 2, py + TILE_SIZE - 12);
+            ctx.lineTo(px + 10, py + TILE_SIZE / 2 - 2);
+            ctx.closePath();
+            ctx.stroke();
+          } else if (theme === 'garden' && (x * 5 + y * 3) % 7 === 0) {
+            // Swaying bioluminescent garden blossom on wall hedges
+            const sway = Math.sin(time * 2.4 + x) * 2.2;
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+            ctx.beginPath();
+            ctx.arc(px + TILE_SIZE / 2 + sway, py + TILE_SIZE / 2 - 3, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.beginPath();
+            ctx.arc(px + TILE_SIZE / 2 + sway, py + TILE_SIZE / 2 - 3, 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
           continue;
@@ -322,10 +357,14 @@ export class MazeRenderer {
         ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
 
         if (theme === 'garden' && (x * 7 + y * 13) % 11 === 0) {
-          ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + 0.06 * Math.sin(time * 2 + x)})`;
+          const sway = Math.sin(time * 2.2 + x + y) * 2;
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.22 + 0.1 * Math.sin(time * 2.5 + x)})`;
           ctx.beginPath();
-          ctx.arc(px + TILE_SIZE * 0.5, py + TILE_SIZE * 0.5, 2.2, 0, Math.PI * 2);
+          ctx.arc(px + TILE_SIZE * 0.5 + sway, py + TILE_SIZE * 0.5, 2.6, 0, Math.PI * 2);
           ctx.fill();
+        } else if (theme === 'labyrinth' && (x + y) % 6 === 0) {
+          ctx.fillStyle = `rgba(34, 211, 238, ${0.12 + 0.08 * Math.sin(beatPhase * Math.PI * 2)})`;
+          ctx.fillRect(px + TILE_SIZE * 0.5 - 1.5, py + TILE_SIZE * 0.5 - 1.5, 3, 3);
         }
       }
     }
@@ -687,6 +726,19 @@ export class MazeRenderer {
     ctx.fillStyle = isFinale ? '#facc15' : '#67e8f9';
     ctx.fill();
     ctx.stroke();
+
+    if (isFinale) {
+      // Orbiting crystal shards around the Central Harmony Crystal
+      for (let k = 0; k < 4; k++) {
+        const ang = time * 1.4 + (k * Math.PI) / 2;
+        const ox = Math.cos(ang) * 24;
+        const oy = Math.sin(ang) * 24;
+        ctx.fillStyle = k % 2 === 0 ? '#22d3ee' : '#ec4899';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
