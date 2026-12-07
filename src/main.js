@@ -5,7 +5,7 @@
 
 import { GAME_STATES } from './core/constants.js';
 import { AudioEngine } from './core/audioEngine.js';
-import { loadSaveData, persistSaveData } from './core/state.js';
+import { loadSaveData, persistSaveData, formatDuration } from './core/state.js';
 import { normalizeSeed, getDailySeedInfo } from './core/sequenceGen.js';
 import { LEVEL_CONFIGS } from './levels/levelConfigs.js';
 import { GameEngine } from './engine/gameEngine.js';
@@ -236,6 +236,8 @@ function populateLevelSelect() {
     card.className = `level-card ${unlocked ? '' : 'is-locked'}`;
 
     const starsStr = '★'.repeat(info.stars || 0) + '☆'.repeat(3 - (info.stars || 0));
+    const timeStr = info.bestTimeSec !== null && info.bestTimeSec !== undefined ? formatDuration(info.bestTimeSec) : '—';
+    const hintsStr = info.leastHints !== null && info.leastHints !== undefined ? `${info.leastHints} hints` : '';
     card.innerHTML = `
       <div class="level-card-top">
         <h2>${cfg.title}</h2>
@@ -244,7 +246,7 @@ function populateLevelSelect() {
       <p>${cfg.subtitle}</p>
       <div class="level-card-stats">
         <span>${starsStr}</span>
-        <span>Best: ${info.bestScore ? info.bestScore.toLocaleString() : '—'}</span>
+        <span>Best: ${info.bestScore ? info.bestScore.toLocaleString() : '—'} • ${timeStr}${hintsStr ? ` (${hintsStr})` : ''}</span>
       </div>
     `;
 
@@ -339,6 +341,21 @@ function recordCompletion(summary) {
   prev.bestScore = Math.max(prev.bestScore || 0, summary.score);
   prev.stars = Math.max(prev.stars || 0, summary.stars);
   prev.bestAccuracy = Math.max(prev.bestAccuracy || 0, summary.accuracy);
+  if (Number.isFinite(summary.elapsedSec)) {
+    prev.bestTimeSec =
+      prev.bestTimeSec === null || prev.bestTimeSec === undefined
+        ? summary.elapsedSec
+        : Math.min(prev.bestTimeSec, summary.elapsedSec);
+  }
+  if (Number.isFinite(summary.hintsUsed)) {
+    prev.leastHints =
+      prev.leastHints === null || prev.leastHints === undefined
+        ? summary.hintsUsed
+        : Math.min(prev.leastHints, summary.hintsUsed);
+  }
+  if (summary.restoredMelody) {
+    prev.restoredMelody = summary.restoredMelody;
+  }
 
   if (lvlId < 4 && saveData.progress.unlockedLevel < lvlId + 1) {
     saveData.progress.unlockedLevel = lvlId + 1;
@@ -384,9 +401,9 @@ function showResultModal({ isVictory, isGameOver, summary }) {
       'You restored the Central Harmony Crystal! All four musical realms resonate in radiant unison once more.';
     stats.innerHTML = `
       <div><dt>Final Score</dt><dd>${summary.score.toLocaleString()}</dd></div>
+      <div><dt>Clear Time</dt><dd>${formatDuration(summary.elapsedSec)}</dd></div>
       <div><dt>Rhythm Accuracy</dt><dd>${summary.accuracy}%</dd></div>
-      <div><dt>Max Combo</dt><dd>${summary.maxCombo}x</dd></div>
-      <div><dt>Seed</dt><dd>${summary.seedLabel || '—'}</dd></div>
+      <div><dt>Hints Used</dt><dd>${summary.hintsUsed ?? 0}</dd></div>
     `;
     btnNext.hidden = true;
     btnRetry.textContent = 'Replay Finale';
@@ -401,9 +418,9 @@ function showResultModal({ isVictory, isGameOver, summary }) {
         : 'Well navigated! Replay anytime to collect every Sound Fragment and earn 3 stars.';
     stats.innerHTML = `
       <div><dt>Level Score</dt><dd>${summary.score.toLocaleString()}</dd></div>
+      <div><dt>Clear Time</dt><dd>${formatDuration(summary.elapsedSec)}</dd></div>
       <div><dt>Rhythm Accuracy</dt><dd>${summary.accuracy}%</dd></div>
-      <div><dt>Mistakes</dt><dd>${summary.mistakes}</dd></div>
-      <div><dt>Seed</dt><dd>${summary.seedLabel || '—'}</dd></div>
+      <div><dt>Hints / Mistakes</dt><dd>${summary.hintsUsed ?? 0} / ${summary.mistakes}</dd></div>
     `;
     btnNext.hidden = summary.level.id >= 4 || summary.practiceMode;
     btnRetry.textContent = 'Play Again';

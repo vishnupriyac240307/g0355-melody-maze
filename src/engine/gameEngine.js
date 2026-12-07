@@ -36,6 +36,7 @@ export class GameEngine {
     this.player = null;
 
     this.time = 0;
+    this.playElapsedSec = 0;
     this.beatPhase = 0;
     this.lastBeatNumber = -1;
     this.currentBpm = 84;
@@ -163,6 +164,7 @@ export class GameEngine {
     this.particles = [];
     this.floatingTexts = [];
     this.playbackRipples = [];
+    this.playElapsedSec = 0;
     this.beatPhase = 0;
     this.lastBeatNumber = -1;
     this.renderer.camX = 0;
@@ -620,6 +622,8 @@ export class GameEngine {
     if (this.state !== GAME_STATES.PLAYING && this.state !== GAME_STATES.PLAYBACK) {
       return;
     }
+
+    this.playElapsedSec += dt;
 
     // Beat clock update (with user audio latency calibration offset)
     const beatsPerSec = this.currentBpm / 60;
@@ -1135,6 +1139,8 @@ export class GameEngine {
       stars,
       accuracy,
       mistakes: this.mistakes,
+      hintsUsed: this.hintsUsed,
+      elapsedSec: Math.round(this.playElapsedSec),
       maxCombo: this.maxCombo,
       fragmentsCollected: this.fragmentsCollected,
       totalFragments: this.level.fragments.length,
@@ -1142,6 +1148,7 @@ export class GameEngine {
       practiceMode: this.practiceMode,
       seedLabel: this.seedLabel,
       isDaily: this.isDailyRun,
+      restoredMelody: this.level.stageSequences[0] || null,
     };
 
     this.setState(isFinalVictory ? GAME_STATES.VICTORY : GAME_STATES.LEVEL_COMPLETE, summary);

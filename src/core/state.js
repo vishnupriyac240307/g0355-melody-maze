@@ -24,15 +24,32 @@ export function createDefaultSettings() {
 }
 
 export function createDefaultProgress() {
+  const emptyLevel = () => ({
+    bestScore: 0,
+    stars: 0,
+    completed: false,
+    bestAccuracy: 0,
+    bestTimeSec: null,
+    leastHints: null,
+    restoredMelody: null,
+  });
   return {
     unlockedLevel: 1,
     levels: {
-      1: { bestScore: 0, stars: 0, completed: false, bestAccuracy: 0 },
-      2: { bestScore: 0, stars: 0, completed: false, bestAccuracy: 0 },
-      3: { bestScore: 0, stars: 0, completed: false, bestAccuracy: 0 },
-      4: { bestScore: 0, stars: 0, completed: false, bestAccuracy: 0 },
+      1: emptyLevel(),
+      2: emptyLevel(),
+      3: emptyLevel(),
+      4: emptyLevel(),
     },
   };
+}
+
+export function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '—';
+  const total = Math.round(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 export function loadSaveData() {
