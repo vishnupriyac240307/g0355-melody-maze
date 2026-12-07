@@ -211,6 +211,7 @@ function launchLevel(levelNumber, customOpts = {}) {
     reducedMotion: Boolean(saveData.settings.reducedMotion),
     visualHints: saveData.settings.visualHints !== false,
     notationMode: saveData.settings.notationMode || 'pitch',
+    canvasZoom: Number(saveData.settings.canvasZoom) || 1,
   };
 
   game.startLevel(levelNumber, lastLaunchOptions);
@@ -535,6 +536,16 @@ document.getElementById('btn-intro-start').addEventListener('click', () => {
   game.beginStagePlayback(false);
 });
 
+document.getElementById('btn-zoom-out').addEventListener('click', () => {
+  const z = game.adjustZoom(-0.25);
+  updateSetting({ canvasZoom: z });
+});
+
+document.getElementById('btn-zoom-in').addEventListener('click', () => {
+  const z = game.adjustZoom(0.25);
+  updateSetting({ canvasZoom: z });
+});
+
 document.getElementById('btn-speed-toggle').addEventListener('click', () => {
   audio.ensureContext();
   const nextSpeed = game.togglePlaybackSpeed();
@@ -636,6 +647,18 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH') {
     e.preventDefault();
     game.requestHint();
+    return;
+  }
+
+  if (e.code === 'BracketLeft') {
+    e.preventDefault();
+    updateSetting({ canvasZoom: game.adjustZoom(-0.25) });
+    return;
+  }
+
+  if (e.code === 'BracketRight') {
+    e.preventDefault();
+    updateSetting({ canvasZoom: game.adjustZoom(0.25) });
     return;
   }
 

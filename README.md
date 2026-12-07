@@ -14,7 +14,7 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 - **Practice Mode, Slow Tempo & Daily Seeds**: Toggle **0.75× Slow Playback (`T`)** anytime, practice with unlimited attempts/replays/hints and Right-Click/`Alt+Click` Note Preview, retry from the last **Checkpoint Fountain**, or play seeded **Daily Melody** and custom remix runs.
 - **Melody Explorer Character**: Custom Canvas character with 7 animation states (`idle`, `walk`, `run`, `select`, `celebrate`, `error`, `victory`), smooth corner-assisted collision, and click/tap A* pathfinding.
 - **Complete Progression & Persistence**: Combo multipliers, rhythm accuracy tracking, collectible Sound Fragments, 1–3 star level ratings, and local best-score saving.
-- **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
+- **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `T`, `H`, `[`/`]`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, Pitch/Solfege/Scale-Degree notation options, Reduced Motion & Ear-Training toggles, Canvas Zoom (`0.75×–1.5×`), native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
 
 ---
 

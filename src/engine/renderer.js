@@ -12,6 +12,7 @@ export class MazeRenderer {
     this.ctx = canvas.getContext('2d');
     this.viewW = 960;
     this.viewH = 576;
+    this.zoom = 1;
     this.camX = 0;
     this.camY = 0;
     this.shakeTimer = 0;
@@ -57,12 +58,16 @@ export class MazeRenderer {
     this.shakeTimer = duration;
   }
 
+  setZoom(zoom) {
+    this.zoom = Math.max(0.75, Math.min(1.5, Number(zoom) || 1));
+  }
+
   screenToWorldTile(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
     const sx = clientX - rect.left;
     const sy = clientY - rect.top;
-    const wx = sx + this.camX;
-    const wy = sy + this.camY;
+    const wx = sx / this.zoom + this.camX;
+    const wy = sy / this.zoom + this.camY;
     return {
       x: Math.floor(wx / TILE_SIZE),
       y: Math.floor(wy / TILE_SIZE),
@@ -78,21 +83,23 @@ export class MazeRenderer {
     const colors = level.config.colors;
     const worldW = level.width * TILE_SIZE;
     const worldH = level.height * TILE_SIZE;
+    const scaledViewW = this.viewW / this.zoom;
+    const scaledViewH = this.viewH / this.zoom;
 
     // Smoothly track player with camera, clamped neatly if maze fits inside viewport
-    let targetCamX = player.x * TILE_SIZE - this.viewW / 2;
-    let targetCamY = player.y * TILE_SIZE - this.viewH / 2;
+    let targetCamX = player.x * TILE_SIZE - scaledViewW / 2;
+    let targetCamY = player.y * TILE_SIZE - scaledViewH / 2;
 
-    if (worldW <= this.viewW) {
-      targetCamX = (worldW - this.viewW) / 2;
+    if (worldW <= scaledViewW) {
+      targetCamX = (worldW - scaledViewW) / 2;
     } else {
-      targetCamX = Math.max(-24, Math.min(worldW - this.viewW + 24, targetCamX));
+      targetCamX = Math.max(-24, Math.min(worldW - scaledViewW + 24, targetCamX));
     }
 
-    if (worldH <= this.viewH) {
-      targetCamY = (worldH - this.viewH) / 2;
+    if (worldH <= scaledViewH) {
+      targetCamY = (worldH - scaledViewH) / 2;
     } else {
-      targetCamY = Math.max(-24, Math.min(worldH - this.viewH + 24, targetCamY));
+      targetCamY = Math.max(-24, Math.min(worldH - scaledViewH + 24, targetCamY));
     }
 
     if (this.camX === 0 && this.camY === 0) {
@@ -117,6 +124,7 @@ export class MazeRenderer {
     this.drawBackground(ctx, colors, level.config.theme, time, beatPhase, victoryAnimTimer, Boolean(game.reducedMotion));
 
     ctx.save();
+    ctx.scale(this.zoom, this.zoom);
     ctx.translate(Math.round(-this.camX + shakeX), Math.round(-this.camY + shakeY));
 
     // 2. Floor, Void Chasms, Walls
@@ -263,10 +271,12 @@ export class MazeRenderer {
   }
 
   drawMazeTiles(ctx, level, colors, time, beatPhase) {
+    const scaledViewW = this.viewW / this.zoom;
+    const scaledViewH = this.viewH / this.zoom;
     const startX = Math.max(0, Math.floor(this.camX / TILE_SIZE) - 1);
-    const endX = Math.min(level.width - 1, Math.ceil((this.camX + this.viewW) / TILE_SIZE) + 1);
+    const endX = Math.min(level.width - 1, Math.ceil((this.camX + scaledViewW) / TILE_SIZE) + 1);
     const startY = Math.max(0, Math.floor(this.camY / TILE_SIZE) - 1);
-    const endY = Math.min(level.height - 1, Math.ceil((this.camY + this.viewH) / TILE_SIZE) + 1);
+    const endY = Math.min(level.height - 1, Math.ceil((this.camY + scaledViewH) / TILE_SIZE) + 1);
 
     const theme = level.config.theme;
 

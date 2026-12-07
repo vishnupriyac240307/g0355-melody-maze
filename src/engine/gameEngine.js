@@ -55,6 +55,7 @@ export class GameEngine {
     this.reducedMotion = false;
     this.visualHints = true;
     this.notationMode = 'pitch';
+    this.canvasZoom = 1;
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
     this.seedValue = 0;
@@ -134,6 +135,7 @@ export class GameEngine {
     this.reducedMotion = Boolean(opts.reducedMotion);
     this.visualHints = opts.visualHints !== undefined ? Boolean(opts.visualHints) : true;
     this.notationMode = opts.notationMode || 'pitch';
+    this.setZoom(opts.canvasZoom ?? this.canvasZoom ?? 1);
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
 
@@ -175,6 +177,17 @@ export class GameEngine {
       isDaily: this.isDailyRun,
       practiceMode: this.practiceMode,
     });
+  }
+
+  setZoom(zoom) {
+    this.canvasZoom = Math.max(0.75, Math.min(1.5, Math.round(Number(zoom) * 100) / 100 || 1));
+    this.renderer.setZoom(this.canvasZoom);
+    this.emitHud();
+    return this.canvasZoom;
+  }
+
+  adjustZoom(delta) {
+    return this.setZoom(this.canvasZoom + delta);
   }
 
   togglePlaybackSpeed() {
@@ -1197,6 +1210,7 @@ export class GameEngine {
       reducedMotion: this.reducedMotion,
       visualHints: this.visualHints,
       notationMode: this.notationMode,
+      canvasZoom: this.canvasZoom,
       pendingBeatSnap: this.pendingBeatSnap,
       seedLabel: this.seedLabel,
       isDaily: this.isDailyRun,

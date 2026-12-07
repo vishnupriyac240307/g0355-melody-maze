@@ -22,6 +22,8 @@ export class HudController {
     this.elHintsLeft = document.getElementById('hud-hints-left');
     this.btnHint = document.getElementById('btn-hint');
     this.btnSpeed = document.getElementById('btn-speed-toggle');
+    this.btnZoomOut = document.getElementById('btn-zoom-out');
+    this.btnZoomIn = document.getElementById('btn-zoom-in');
     this.elModePill = document.getElementById('hud-mode-pill');
     this.elHintBanner = document.getElementById('hint-banner');
     this.elHintText = document.getElementById('hint-banner-text');
@@ -54,6 +56,9 @@ export class HudController {
     const speed = hud.playbackSpeed || 1;
     this.btnSpeed.textContent = speed === 0.75 ? '0.75×' : '1×';
     this.btnSpeed.setAttribute('aria-pressed', String(speed === 0.75));
+    const zoom = hud.canvasZoom || 1;
+    this.btnZoomOut.disabled = zoom <= 0.75;
+    this.btnZoomIn.disabled = zoom >= 1.5;
 
     const modeTags = [];
     if (hud.practiceMode) modeTags.push('Practice');
