@@ -14,7 +14,14 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 - **Practice Mode, Slow Tempo & Daily Seeds**: Toggle **0.75× Slow Playback (`T`)** anytime, practice with unlimited attempts/replays/hints and Right-Click/`Alt+Click` Note Preview, retry from the last **Checkpoint Fountain**, or play seeded **Daily Melody** and custom remix runs.
 - **Melody Explorer Character**: Custom Canvas character with 7 animation states (`idle`, `walk`, `run`, `select`, `celebrate`, `error`, `victory`), smooth corner-assisted collision, and click/tap A* pathfinding.
 - **Complete Progression & Persistence**: Combo multipliers, rhythm accuracy tracking, collectible Sound Fragments, 1–3 star level ratings, and local best-score saving.
-- **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `T`, `H`, `[`/`]`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, Pitch/Solfege/Scale-Degree notation options, Reduced Motion & Ear-Training toggles, Canvas Zoom (`0.75×–1.5×`), native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
+- **Multi-Tier Hint & Clue System (`H` / `L` / `F`)**:
+  - **Tier 1 Soft Clue (`H`)**: Plays the target note pitch, reveals pitch contour (`Higher ↑` / `Lower ↓`), shows an orbiting golden compass arrow + tile distance, and crosses out one decoy branch (`✕`).
+  - **Tier 2 Exact Path (`H` again, free)**: Highlights the exact sequence slot and renders a golden A* path trail directly to the next pad.
+  - **Clue History (`L`) & Fragment Radar (`F`)**: Re-read your latest clue anytime without spending another hint, ping the nearest uncollected Sound Fragment with golden sonar rings, and get automatic **Smart Pitch Coaching** (`Too Low! Listen Higher ↑` / `Too High! Listen Lower ↓`) on mistakes.
+- **Selectable Global UI & Aurora Themes**: Switch live between **Astral Violet**, **Cyber Neon Cyan**, **Golden Sanctuary**, and **Sakura Resonance** from main-menu swatches or Settings, complete with synced Canvas aurora ribbons, menu horizon equalizer, translucent musical staff watermark, and realm-accented level cards.
+- **Interactive Scale Reference Bar & Practice Audition**: View the stage's unique palette sorted low-to-high frequency with live active-note highlights, and click scale chips in Practice Mode to audition individual notes by ear.
+- **UI/UX Polish**: Realm/Checkpoint transition banners, beat-strict **`NOW!`** sweet-spot cues, glowing Combo tier badges (`x2.0 MAX!`), live Realm Gate progress bar, floating toast notifications, Copy Run Card sharing, **Explorer's Melody Archive**, keyboard shortcuts cheat-sheet (`?`), and responsive mobile layout breakpoints.
+- **Full Accessibility & Controls**: Keyboard (`WASD` / `Arrow Keys`, `Shift`, `Space`, `R`, `T`, `H`, `L`, `F`, `[`/`]`, `?`, `P`/`Esc`), Mouse (click-to-move), Touchscreen on-screen D-Pad, Pitch/Solfege/Scale-Degree notation options, Reduced Motion & Ear-Training toggles, Canvas Zoom (`0.75×–1.5×`), native accessible `<dialog>` modals, and distinct note glyphs + labels (never relying on color alone).
 
 ---
 
@@ -46,7 +53,11 @@ In the magical world of **Harmonia**, the ancient musical pathways have fallen o
 | `Right Click` / `Alt+Click` | Preview Note Pad pitch (in Practice Mode) |
 | `R` | Replay current stage melody (when replays remain) |
 | `T` | Toggle `1×` / `0.75×` Slow Playback tempo |
-| `H` | Show Stage Hint / Clue (plays note, highlights slot, shows golden trail) |
+| `H` | Tier 1 Soft Clue &rarr; press `H` again for Tier 2 Exact Path (free) |
+| `L` | Free re-read of Last Unlocked Clue |
+| `F` | Ping nearest uncollected Sound Fragment radar |
+| `[` / `]` | Zoom maze view out / in (`0.75×`–`1.5×`) |
+| `?` | Open / close Keyboard Shortcuts cheat-sheet |
 | `P` or `Esc` | Pause / Resume game |
 | On-Screen D-Pad | Touch movement, Run toggle, and Pulse button |
 
@@ -66,7 +77,8 @@ g0355-melody-maze/
 │   ├── main.js                # Entry point, screen/dialog navigation, input wiring
 │   ├── core/
 │   │   ├── constants.js       # Tiles, note frequencies/glyphs/colors, scoring, state enums
-│   │   ├── state.js           # Persistent localStorage save data & star calculation
+│   │   ├── state.js           # Persistent localStorage save data, personal bests & star calc
+│   │   ├── themes.js          # 4 UI & Canvas aurora themes (Astral, Cyber, Sanctuary, Sakura)
 │   │   ├── audioEngine.js     # Web Audio API synth, reverb, ambience, SFX, beat scheduler
 │   │   ├── sequenceGen.js     # Procedural musical sequence & rhythm generator
 │   │   └── pathfinder.js      # Grid A* pathfinder & BFS reachability utility
@@ -75,12 +87,13 @@ g0355-melody-maze/
 │   │   └── mazeBuilder.js     # Builds runtime grid, entities, and note-to-path mappings
 │   ├── engine/
 │   │   ├── player.js          # Melody Explorer movement, collision assist, 7 animations
-│   │   ├── renderer.js        # HTML5 Canvas renderer, particles, FX, mini-map
-│   │   └── gameEngine.js      # rAF game loop, beat clock, validation, scoring
+│   │   ├── renderer.js        # HTML5 Canvas renderer, realm props, radar, overlays, mini-map
+│   │   └── gameEngine.js      # rAF game loop, beat clock, clues, validation, scoring
 │   └── ui/
-│       └── hudController.js   # Live HUD, sequence progress slots, beat cursor updates
+│       └── hudController.js   # Live HUD, scale bar, progress meter, toast stack, beat cursor
 └── tests/
-    └── verify_levels.mjs      # Automated solvability, anti-bypass, and sequence tests
+    ├── verify_levels.mjs      # Automated solvability, anti-bypass, and sequence tests
+    └── verify_gameplay.mjs    # End-to-end 4-level player walkthrough, theme & clue unit tests
 ```
 
 ---
