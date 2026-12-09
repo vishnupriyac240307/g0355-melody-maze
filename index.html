@@ -51,11 +51,12 @@
         </div>
       </nav>
 
-      <section class="menu-quick-audio" aria-label="Quick Sound Controls">
+      <section class="menu-quick-audio" aria-label="Quick Sound and Theme Controls">
         <button type="button" id="btn-menu-mute" class="btn btn-chip" aria-pressed="false">
           <span id="menu-mute-icon" aria-hidden="true">&#128266;</span>
           <span id="menu-mute-label">Sound: On</span>
         </button>
+        <div id="menu-theme-swatches" class="theme-swatches" role="group" aria-label="Color Theme"></div>
         <div class="menu-best-summary" id="menu-best-summary">
           Progress: 0 / 12 Stars Collected
         </div>
@@ -270,6 +271,15 @@
         <span>Audio Latency Offset</span>
         <input id="set-latency" type="range" min="-150" max="150" step="10" value="0">
         <output id="out-latency">0 ms</output>
+      </label>
+      <label class="setting-row" for="set-theme">
+        <span>Atmosphere Theme</span>
+        <select id="set-theme" class="setting-select">
+          <option value="astral">Astral Violet</option>
+          <option value="cyber">Cyber Neon Cyan</option>
+          <option value="sanctuary">Golden Sanctuary</option>
+          <option value="sakura">Sakura Twilight</option>
+        </select>
       </label>
       <label class="setting-row" for="set-notation">
         <span>Note Display Notation</span>

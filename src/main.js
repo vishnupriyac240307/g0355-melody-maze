@@ -6,6 +6,7 @@
 import { GAME_STATES } from './core/constants.js';
 import { AudioEngine } from './core/audioEngine.js';
 import { loadSaveData, persistSaveData, formatDuration } from './core/state.js';
+import { UI_THEMES, applyThemeToDocument } from './core/themes.js';
 import { normalizeSeed, getDailySeedInfo, generateLevelSequences } from './core/sequenceGen.js';
 import { LEVEL_CONFIGS } from './levels/levelConfigs.js';
 import { GameEngine } from './engine/gameEngine.js';
@@ -44,6 +45,7 @@ const setMaster = document.getElementById('set-master');
 const setMusic = document.getElementById('set-music');
 const setSfx = document.getElementById('set-sfx');
 const setLatency = document.getElementById('set-latency');
+const setTheme = document.getElementById('set-theme');
 const setNotation = document.getElementById('set-notation');
 const setMuted = document.getElementById('set-muted');
 const setTouch = document.getElementById('set-touch');
@@ -489,7 +491,10 @@ function syncSettingsUI() {
   setMusic.value = String(s.musicVolume);
   setSfx.value = String(s.sfxVolume);
   setLatency.value = String(s.latencyOffsetMs || 0);
+  setTheme.value = s.uiTheme || 'astral';
   setNotation.value = s.notationMode || 'pitch';
+  applyThemeToDocument(s.uiTheme || 'astral');
+  renderThemeSwatches();
   setMuted.checked = Boolean(s.muted);
   setTouch.checked = Boolean(s.showTouchControls);
   setBeatSnap.checked = s.beatSnapAssist !== false;
@@ -516,6 +521,23 @@ function syncSettingsUI() {
   touchControls.classList.toggle('is-visible', Boolean(s.showTouchControls));
 }
 
+function renderThemeSwatches() {
+  const container = document.getElementById('menu-theme-swatches');
+  if (!container) return;
+  const activeId = saveData.settings.uiTheme || 'astral';
+  container.innerHTML = '';
+  for (const theme of Object.values(UI_THEMES)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `theme-swatch-btn ${theme.id === activeId ? 'is-active' : ''}`;
+    btn.style.background = theme.swatch;
+    btn.setAttribute('aria-label', `Theme: ${theme.name}`);
+    btn.setAttribute('aria-pressed', String(theme.id === activeId));
+    btn.addEventListener('click', () => updateSetting({ uiTheme: theme.id }));
+    container.appendChild(btn);
+  }
+}
+
 function updateSetting(patch) {
   Object.assign(saveData.settings, patch);
   audio.applySettings(saveData.settings);
@@ -539,6 +561,7 @@ setMaster.addEventListener('input', () => updateSetting({ masterVolume: Number(s
 setMusic.addEventListener('input', () => updateSetting({ musicVolume: Number(setMusic.value) }));
 setSfx.addEventListener('input', () => updateSetting({ sfxVolume: Number(setSfx.value) }));
 setLatency.addEventListener('input', () => updateSetting({ latencyOffsetMs: Number(setLatency.value) }));
+setTheme.addEventListener('change', () => updateSetting({ uiTheme: setTheme.value }));
 setNotation.addEventListener('change', () => updateSetting({ notationMode: setNotation.value }));
 setMuted.addEventListener('change', () => updateSetting({ muted: setMuted.checked }));
 setTouch.addEventListener('change', () => updateSetting({ showTouchControls: setTouch.checked }));
