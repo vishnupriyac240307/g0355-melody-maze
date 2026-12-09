@@ -31,6 +31,7 @@ const dialogSettings = document.getElementById('dialog-settings');
 const dialogIntro = document.getElementById('dialog-intro');
 const dialogPause = document.getElementById('dialog-pause');
 const dialogResult = document.getElementById('dialog-result');
+const dialogShortcuts = document.getElementById('dialog-shortcuts');
 
 // Tutorial Coach
 const tutorialCoach = document.getElementById('tutorial-coach');
@@ -714,6 +715,10 @@ document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
 });
 
 document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
+document.getElementById('btn-shortcuts')?.addEventListener('click', () => {
+  if (dialogShortcuts?.open) dialogShortcuts.close();
+  else dialogShortcuts?.showModal();
+});
 document.getElementById('btn-pause-resume').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-pause-replay').addEventListener('click', () => {
   dialogPause.close();
@@ -765,7 +770,16 @@ btnTutorialClose.addEventListener('click', () => {
 // KEYBOARD, MOUSE & TOUCH INPUT
 // ===========================================================================
 window.addEventListener('keydown', (e) => {
-  if (dialogLevels.open || dialogArchive.open || dialogHowTo.open || dialogSettings.open || dialogIntro.open || dialogResult.open) {
+  if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) {
+    if (dialogShortcuts) {
+      e.preventDefault();
+      if (dialogShortcuts.open) dialogShortcuts.close();
+      else dialogShortcuts.showModal();
+    }
+    return;
+  }
+
+  if (dialogLevels.open || dialogArchive.open || dialogHowTo.open || dialogSettings.open || dialogIntro.open || dialogResult.open || dialogShortcuts?.open) {
     return;
   }
 

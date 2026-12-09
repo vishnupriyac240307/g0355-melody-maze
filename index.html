@@ -116,6 +116,9 @@
           <button type="button" id="btn-hud-mute" class="btn btn-icon-only" aria-label="Toggle Mute" aria-pressed="false">
             &#128266;
           </button>
+          <button type="button" id="btn-shortcuts" class="btn btn-icon-only" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+            ?
+          </button>
           <button type="button" id="btn-pause" class="btn btn-icon-only" aria-label="Pause Game">
             &#10074;&#10074;
           </button>
@@ -374,6 +377,30 @@
     </div>
     <p class="dialog-sub">Listen back to restored melodies and track your personal records across Harmonia.</p>
     <div id="archive-grid" class="archive-grid"></div>
+  </dialog>
+
+  <!-- Keyboard Shortcuts Cheat-Sheet Dialog -->
+  <dialog id="dialog-shortcuts" class="game-dialog dialog-compact" closedby="any" aria-labelledby="dialog-shortcuts-title">
+    <div class="dialog-header">
+      <h1 id="dialog-shortcuts-title">Keyboard Shortcuts</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-icon-only" aria-label="Close Keyboard Shortcuts">&times;</button>
+      </form>
+    </div>
+    <p class="dialog-sub">Navigate, listen, and unlock clues quickly using the keyboard.</p>
+    <dl class="shortcuts-list">
+      <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / Arrows</dt><dd>Move Melody Explorer</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Hold to Sprint faster</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Resonate / Lock note on beat</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Replay current stage melody</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>Toggle 1&times; / 0.75&times; playback speed</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>Tier 1 Soft Clue &rarr; Tier 2 Exact Path</dd></div>
+      <div><dt><kbd>L</kbd></dt><dd>Free re-read of Last Unlocked Clue</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Ping nearest Sound Fragment radar</dd></div>
+      <div><dt><kbd>[</kbd> / <kbd>]</kbd></dt><dd>Zoom maze out / in (0.75&times;&ndash;1.5&times;)</dd></div>
+      <div><dt><kbd>P</kbd> / <kbd>Esc</kbd></dt><dd>Pause or resume game</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Open or close this cheat-sheet</dd></div>
+    </dl>
   </dialog>
 
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
