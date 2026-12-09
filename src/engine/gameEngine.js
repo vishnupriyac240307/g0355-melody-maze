@@ -1144,8 +1144,25 @@ export class GameEngine {
 
   handleWrongPad(pad) {
     pad.wrongFlash = 0.55;
+    if (pad.stage === this.currentStage && pad.step === this.currentStep && !pad.isWinner) {
+      pad.eliminatedByClue = true;
+    }
     this.rhythmSamples.push(0);
-    this.damagePlayer(`Wrong Note (${pad.label})!`, true);
+
+    const seq = this.level.stageSequences[this.currentStage];
+    const expectedNote = seq?.steps?.[this.currentStep]?.note;
+    const pickedFreq = NOTE_DEFS[pad.note]?.freq || 0;
+    const expectedFreq = NOTE_DEFS[expectedNote]?.freq || 0;
+    let coachTip = `Wrong Note (${pad.label})!`;
+    if (pickedFreq > 0 && expectedFreq > 0 && pad.note !== expectedNote) {
+      coachTip = pickedFreq < expectedFreq
+        ? `${pad.label} Too Low! Listen Higher ↑`
+        : `${pad.label} Too High! Listen Lower ↓`;
+    } else if (pad.stage !== this.currentStage || pad.step !== this.currentStep) {
+      coachTip = `${pad.label} — Out of Order!`;
+    }
+
+    this.damagePlayer(coachTip, true);
     this.audio.playIncorrect();
     if (this.level.config.stages[this.currentStage].enableEcho) {
       this.audio.playEchoWarning(pad.note);
