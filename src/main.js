@@ -247,11 +247,19 @@ function populateLevelSelect() {
   const grid = document.getElementById('level-cards-grid');
   grid.innerHTML = '';
 
+  const timbreLabels = {
+    garden: 'Garden Harp',
+    temple: 'Temple Bell',
+    labyrinth: 'Cyber Synth',
+    harmonia: 'Harmonia Choir',
+  };
+
   for (const cfg of LEVEL_CONFIGS) {
     const info = saveData.progress.levels[cfg.id];
     const unlocked = cfg.id <= saveData.progress.unlockedLevel;
     const card = document.createElement('article');
     card.className = `level-card ${unlocked ? '' : 'is-locked'}`;
+    card.style.setProperty('--card-accent', cfg.colors.accent);
 
     const starsStr = '★'.repeat(info.stars || 0) + '☆'.repeat(3 - (info.stars || 0));
     const timeStr = info.bestTimeSec !== null && info.bestTimeSec !== undefined ? formatDuration(info.bestTimeSec) : '—';
@@ -262,6 +270,11 @@ function populateLevelSelect() {
         <span class="diff-pill">${cfg.difficulty}</span>
       </div>
       <p>${cfg.subtitle}</p>
+      <div class="level-card-badges">
+        <span>&#9835; ${timbreLabels[cfg.timbre] || cfg.timbre}</span>
+        <span>${cfg.bpm} BPM</span>
+        <span>${cfg.stages.length} Stages</span>
+      </div>
       <div class="level-card-stats">
         <span>${starsStr}</span>
         <span>Best: ${info.bestScore ? info.bestScore.toLocaleString() : '—'} • ${timeStr}${hintsStr ? ` (${hintsStr})` : ''}</span>
