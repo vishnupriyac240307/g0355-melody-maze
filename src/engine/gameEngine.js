@@ -382,9 +382,18 @@ export class GameEngine {
         const stageTip = stageCfg.clue ? ` Tip: ${stageCfg.clue}` : '';
 
         if (!isEscalate) {
-          // Tier 1: Soft Musical & Directional Clue
+          // Tier 1: Soft Musical & Directional Clue + Eliminate 1 wrong decoy branch
           this.softCluedSteps.add(stepKey);
-          const text = `Soft Clue ${this.currentStep + 1}/${seq.steps.length}: Listen to pitch${contour} — Head ${dir}${rhythmTip}.${stageTip} (Press H again to reveal exact path)`;
+          const decoyToEliminate = this.level.pads.find(
+            (p) => p.stage === this.currentStage && p.step === this.currentStep && !p.isWinner && !p.eliminatedByClue
+          );
+          let elimMsg = '';
+          if (decoyToEliminate) {
+            decoyToEliminate.eliminatedByClue = true;
+            const elimLabel = formatNoteLabel(decoyToEliminate.note, this.notationMode, seq.palette);
+            elimMsg = ` (${elimLabel} decoy crossed out ✕)`;
+          }
+          const text = `Soft Clue ${this.currentStep + 1}/${seq.steps.length}: Listen to pitch${contour} — Head ${dir}${rhythmTip}.${elimMsg}${stageTip} (Press H again for exact path)`;
           this.activeHint = {
             tier: 1,
             text,

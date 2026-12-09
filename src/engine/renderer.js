@@ -614,6 +614,22 @@ export class MazeRenderer {
         ctx.fillText(pad.rhythm === 'hold' ? '━' : '⚡', cx + 12, cy - 12);
       }
 
+      // Eliminated decoy badge from Clue
+      if (pad.eliminatedByClue && !pad.solved) {
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, cy - 9);
+        ctx.lineTo(cx + 9, cy + 9);
+        ctx.moveTo(cx + 9, cy - 9);
+        ctx.lineTo(cx - 9, cy + 9);
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
   }
