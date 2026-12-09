@@ -445,6 +445,8 @@ function recordCompletion(summary) {
   persistSaveData(saveData);
 }
 
+let lastResultShareText = '';
+
 function showResultModal({ isVictory, isGameOver, summary }) {
   const kicker = document.getElementById('result-kicker');
   const title = document.getElementById('result-title');
@@ -454,8 +456,10 @@ function showResultModal({ isVictory, isGameOver, summary }) {
   const btnNext = document.getElementById('btn-res-next');
   const btnRetry = document.getElementById('btn-res-retry');
   const btnCheckpoint = document.getElementById('btn-res-checkpoint');
+  const btnShare = document.getElementById('btn-res-share');
 
   btnCheckpoint.hidden = true;
+  if (btnShare) btnShare.hidden = isGameOver;
 
   if (isGameOver) {
     kicker.textContent = 'Resonance Depleted';
@@ -506,6 +510,16 @@ function showResultModal({ isVictory, isGameOver, summary }) {
     `;
     btnNext.hidden = summary.level.id >= 4 || summary.practiceMode;
     btnRetry.textContent = 'Play Again';
+  }
+
+  if (!isGameOver) {
+    const starRow = '★'.repeat(summary.stars || 0) + '☆'.repeat(3 - (summary.stars || 0));
+    lastResultShareText = [
+      `G0355 – Melody Maze | Level ${summary.level.id}: ${summary.level.title}`,
+      `${starRow} | Score: ${summary.score.toLocaleString()} | Accuracy: ${summary.accuracy}% | Time: ${formatDuration(summary.elapsedSec)} | Hints: ${summary.hintsUsed ?? 0}${summary.isDaily ? ' | Daily Challenge' : ''}`,
+    ].join('\n');
+  } else {
+    lastResultShareText = '';
   }
 
   if (!dialogResult.open) dialogResult.showModal();
@@ -756,6 +770,19 @@ document.getElementById('btn-pause-settings').addEventListener('click', () => {
 document.getElementById('btn-pause-menu').addEventListener('click', showMainMenu);
 
 document.getElementById('btn-res-menu').addEventListener('click', showMainMenu);
+document.getElementById('btn-res-share')?.addEventListener('click', async () => {
+  if (!lastResultShareText) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(lastResultShareText);
+      hud.showToast('Copied Run Card to clipboard! ✦', 'success');
+    } else {
+      hud.showToast('Clipboard unavailable in this context.', 'info');
+    }
+  } catch {
+    hud.showToast('Unable to access clipboard.', 'info');
+  }
+});
 document.getElementById('btn-res-checkpoint').addEventListener('click', () => {
   dialogResult.close();
   game.retryFromCheckpoint();
