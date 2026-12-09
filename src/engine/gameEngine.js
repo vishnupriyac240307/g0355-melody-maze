@@ -77,6 +77,8 @@ export class GameEngine {
     this.activePadCooldownKey = null;
     this.holdTonePlayingFor = null;
     this.victoryAnimTimer = 0;
+    this.stageTransitionTimer = 0;
+    this.stageTransitionTitle = '';
 
     this.particles = [];
     this.floatingTexts = [];
@@ -163,9 +165,13 @@ export class GameEngine {
     this.activePadCooldownKey = null;
     this.holdTonePlayingFor = null;
     this.victoryAnimTimer = 0;
+    this.stageTransitionTimer = 0;
+    this.stageTransitionTitle = '';
     this.particles = [];
     this.floatingTexts = [];
     this.playbackRipples = [];
+    this.stageTransitionTimer = 1.6;
+    this.stageTransitionTitle = `${cfg.stages[0].name} • ${cfg.stages[0].bpm} BPM`;
     this.playElapsedSec = 0;
     this.beatPhase = 0;
     this.lastBeatNumber = -1;
@@ -573,10 +579,17 @@ export class GameEngine {
       if (this.playbackHighlightTimer === 0) this.activePlaybackNote = null;
     }
 
+    if (this.stageTransitionTimer > 0) {
+      this.stageTransitionTimer = Math.max(0, this.stageTransitionTimer - dt);
+    }
+
     if (this.activeHint && this.state === GAME_STATES.PLAYING) {
       this.activeHint.timer = Math.max(0, this.activeHint.timer - dt);
       if (this.activeHint.timer === 0) {
         this.activeHint = null;
+        const nextStageCfg = this.level.config.stages[cp.stageIndex];
+        this.stageTransitionTimer = 1.8;
+        this.stageTransitionTitle = `${nextStageCfg.name} • ${nextStageCfg.bpm} BPM`;
         this.emitHud();
       }
     }
@@ -616,6 +629,8 @@ export class GameEngine {
       }
       if (this.victoryAnimTimer <= 0) {
         this.victoryAnimTimer = 0;
+    this.stageTransitionTimer = 0;
+    this.stageTransitionTitle = '';
         this.finishLevelCompletion(true);
       }
       return;
@@ -826,6 +841,9 @@ export class GameEngine {
         this.replaysLeft = this.practiceMode ? Infinity : this.level.config.replaysPerStage;
         this.hintsLeft = this.practiceMode ? Infinity : (this.level.config.hintsPerStage ?? 2);
         this.activeHint = null;
+        const nextStageCfg = this.level.config.stages[cp.stageIndex];
+        this.stageTransitionTimer = 1.8;
+        this.stageTransitionTitle = `${nextStageCfg.name} • ${nextStageCfg.bpm} BPM`;
         this.lastCheckpointSnapshot = {
           stageIndex: cp.stageIndex,
           x: cp.x,

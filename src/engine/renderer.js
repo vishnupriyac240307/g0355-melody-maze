@@ -202,6 +202,11 @@ export class MazeRenderer {
       this.drawVictoryOverlayWaves(ctx, victoryAnimTimer, time);
     }
 
+    // 9b. Stage Transition Atmosphere Banner
+    if (game.stageTransitionTimer > 0 && game.stageTransitionTitle) {
+      this.drawStageTransitionBanner(ctx, game.stageTransitionTimer, game.stageTransitionTitle, colors);
+    }
+
     // 10. Translucent Mini-Map Radar
     this.drawMiniMap(ctx, level, player, game.currentStage);
   }
@@ -990,6 +995,26 @@ export class MazeRenderer {
       ctx.fillText(ft.text, ft.x * TILE_SIZE, ft.y * TILE_SIZE);
       ctx.restore();
     }
+  }
+
+  drawStageTransitionBanner(ctx, timer, title, colors) {
+    const alpha = Math.min(1, timer / 0.55) * 0.92;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const bandY = this.viewH * 0.16;
+    const grad = ctx.createLinearGradient(0, bandY - 22, 0, bandY + 22);
+    grad.addColorStop(0, 'rgba(6, 7, 20, 0)');
+    grad.addColorStop(0.5, 'rgba(14, 18, 44, 0.86)');
+    grad.addColorStop(1, 'rgba(6, 7, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, bandY - 22, this.viewW, 44);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillStyle = colors.accent || '#22d3ee';
+    ctx.fillText(`✦  ${title}  ✦`, this.viewW / 2, bandY);
+    ctx.restore();
   }
 
   drawVictoryOverlayWaves(ctx, victoryTimer, time) {
