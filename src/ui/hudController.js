@@ -55,7 +55,14 @@ export class HudController {
     this.elAccuracy.textContent = `${hud.accuracy}%`;
     this.elScore.textContent = hud.score.toLocaleString();
     this.elFragments.textContent = `Fragments: ${hud.fragmentsCollected}/${hud.totalFragments}`;
-    this.elCombo.textContent = `Combo: x${1 + Math.min(4, Math.floor(Math.max(0, hud.combo - 1) / 2)) * 0.25}`;
+    const mult = 1 + Math.min(4, Math.floor(Math.max(0, hud.combo - 1) / 2)) * 0.25;
+    this.elCombo.classList.toggle('combo-hot', mult >= 1.5 && mult < 2);
+    this.elCombo.classList.toggle('combo-max', mult >= 2);
+    this.elCombo.textContent = mult >= 2
+      ? `Combo: x2.0 MAX! (${hud.combo})`
+      : mult >= 1.5
+        ? `Combo: x${mult} (${hud.combo}✦)`
+        : `Combo: x${mult}`;
 
     const speed = hud.playbackSpeed || 1;
     this.btnSpeed.textContent = speed === 0.75 ? '0.75×' : '1×';
