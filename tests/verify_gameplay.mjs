@@ -8,12 +8,14 @@
  */
 
 import assert from 'node:assert/strict';
-import { TILES, formatNoteLabel } from '../src/core/constants.js';
+import { TILES, GAME_STATES, formatNoteLabel } from '../src/core/constants.js';
+import { UI_THEMES, getThemeConfig } from '../src/core/themes.js';
 import { findGridPath } from '../src/core/pathfinder.js';
 import { createDefaultSettings, createDefaultProgress, formatDuration } from '../src/core/state.js';
 import { LEVEL_CONFIGS } from '../src/levels/levelConfigs.js';
 import { buildLevelRuntime } from '../src/levels/mazeBuilder.js';
 import { Player } from '../src/engine/player.js';
+import { GameEngine } from '../src/engine/gameEngine.js';
 
 function testNotationAndState() {
   const palette = ['C4', 'D4', 'E4', 'G4'];
@@ -149,6 +151,85 @@ function simulateFullLevelWalkthrough(cfg) {
 }
 
 testNotationAndState();
+
+function testThemeConfigs() {
+  const ids = Object.keys(UI_THEMES);
+  assert.ok(ids.includes('astral') && ids.includes('cyber') && ids.includes('sanctuary') && ids.includes('sakura'));
+  for (const id of ids) {
+    const cfg = getThemeConfig(id);
+    assert.equal(cfg.id, id);
+    assert.ok(cfg.vars && typeof cfg.vars['--cyan'] === 'string');
+    assert.ok(typeof cfg.canvasAccent === 'string' && typeof cfg.ribbonA === 'string');
+    assert.ok(typeof cfg.swatch === 'string' && cfg.swatch.length > 0);
+  }
+  assert.equal(getThemeConfig('nonexistent').id, 'astral');
+  console.log('PASS Theme configuration checks passed!');
+}
+
+function testHintClueAndRadarFeatures() {
+  const fakeCanvas = { getContext: () => ({}) };
+  const fakeAudio = {
+    ensureContext() {},
+    startAmbience() {},
+    stopAmbience() {},
+    playNoteNow() {},
+    playFragmentPickup() {},
+    playIncorrect() {},
+    playEchoWarning() {},
+    playCorrectNote() {},
+    playGateUnlock() {},
+    playStageClear() {},
+  };
+  const announcements = [];
+  const engine = new GameEngine({
+    canvas: fakeCanvas,
+    audio: fakeAudio,
+    onHudUpdate: () => {},
+    onStateChange: () => {},
+    onAnnounce: (msg) => announcements.push(msg),
+  });
+
+  engine.startLevel(1, { seed: 42 });
+  engine.state = GAME_STATES.PLAYING;
+  const startHints = engine.hintsLeft;
+
+  // Tier 1 Soft Clue
+  engine.requestHint();
+  assert.equal(engine.activeHint?.tier, 1);
+  assert.equal(engine.hintsLeft, startHints - 1);
+  const crossedDecoys = engine.level.pads.filter((p) => p.stage === 0 && p.step === 0 && !p.isWinner && p.eliminatedByClue);
+  assert.equal(crossedDecoys.length, 1, 'Tier 1 Soft Clue must cross out one decoy branch');
+
+  // Tier 2 Free Escalation Clue
+  engine.requestHint();
+  assert.equal(engine.activeHint?.tier, 2);
+  assert.equal(engine.hintsLeft, startHints - 1, 'Tier 2 escalation must not cost a second hint');
+  assert.ok(engine.revealedHintSteps.has('0-0'));
+
+  // Free Last Clue Recall
+  engine.activeHint = null;
+  assert.ok(engine.clueHistory.length >= 2);
+  const recalled = engine.recallLastClue();
+  assert.equal(recalled, true);
+  assert.ok(engine.activeHint && engine.activeHint.text.length > 0);
+  assert.equal(engine.hintsLeft, startHints - 1);
+
+  // Fragment Radar
+  engine.triggerFragmentRadar();
+  assert.ok(engine.fragmentRadarTarget && engine.fragmentRadarTarget.timer > 0);
+
+  // Smart Wrong Pad Pitch Coaching Clue
+  const wrongPad = engine.level.pads.find((p) => p.stage === 0 && p.step === 0 && !p.isWinner);
+  assert.ok(wrongPad);
+  engine.handleWrongPad(wrongPad);
+  const lastCoach = engine.floatingTexts[engine.floatingTexts.length - 1]?.text || '';
+  assert.ok(lastCoach.includes('Listen') || lastCoach.includes('Order'), `Expected pitch coaching message, got "${lastCoach}"`);
+
+  console.log('PASS Hint escalation, decoy cross-out, clue recall, radar & pitch coaching tests passed!');
+}
+
+testThemeConfigs();
+testHintClueAndRadarFeatures();
 for (const cfg of LEVEL_CONFIGS) {
   simulateFullLevelWalkthrough(cfg);
 }
