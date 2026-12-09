@@ -595,13 +595,13 @@ function updateSetting(patch) {
   if ('notationMode' in patch) {
     game.notationMode = saveData.settings.notationMode || 'pitch';
     game.emitHud();
-    hud.showToast(`Notation: ${game.notationMode}`, 'info');
+    hudController.showToast(`Notation: ${game.notationMode}`, 'info');
   }
   if ('uiTheme' in patch) {
     game.uiTheme = saveData.settings.uiTheme || 'astral';
     game.emitHud();
     const themeLabel = UI_THEMES[game.uiTheme]?.name || game.uiTheme;
-    hud.showToast(`Theme: ${themeLabel}`, 'gold');
+    hudController.showToast(`Theme: ${themeLabel}`, 'gold');
   }
   persistSaveData(saveData);
   syncSettingsUI();
@@ -701,7 +701,7 @@ document.getElementById('btn-speed-toggle').addEventListener('click', () => {
   audio.ensureContext();
   const nextSpeed = game.togglePlaybackSpeed();
   updateSetting({ playbackSpeed: nextSpeed });
-  hud.showToast(`Playback Speed: ${nextSpeed}×`, 'info');
+  hudController.showToast(`Playback Speed: ${nextSpeed}×`, 'info');
 });
 
 document.getElementById('btn-replay-seq').addEventListener('click', () => {
@@ -715,12 +715,12 @@ document.getElementById('btn-hint').addEventListener('click', () => {
 
 document.getElementById('btn-fragment-radar')?.addEventListener('click', () => {
   game.triggerFragmentRadar();
-  hud.showToast('Fragment Sonar Pinged ♪', 'gold', 1800);
+  hudController.showToast('Fragment Sonar Pinged ♪', 'gold', 1800);
 });
 
 document.getElementById('btn-last-clue')?.addEventListener('click', () => {
   if (game.recallLastClue()) {
-    hud.showToast('Re-opened Last Clue 📜', 'gold', 1800);
+    hudController.showToast('Re-opened Last Clue 📜', 'gold', 1800);
   }
 });
 
@@ -733,14 +733,14 @@ document.getElementById('scale-ref-bar')?.addEventListener('click', (e) => {
   if (!chip || !game.level) return;
   const noteId = chip.dataset.note;
   if (!game.practiceMode) {
-    hud.showToast('Enable Practice Mode to audition notes by ear.', 'info', 2200);
+    hudController.showToast('Enable Practice Mode to audition notes by ear.', 'info', 2200);
     return;
   }
   audio.ensureContext();
   audio.playNoteNow(noteId, game.level.config.timbre, 0.5, 0.36);
   chip.classList.add('is-active');
   window.setTimeout(() => chip.classList.remove('is-active'), 420);
-  hud.showToast(`Audition: ${chip.textContent}`, 'info', 1400);
+  hudController.showToast(`Audition: ${chip.textContent}`, 'info', 1400);
 });
 
 document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
@@ -775,12 +775,12 @@ document.getElementById('btn-res-share')?.addEventListener('click', async () => 
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(lastResultShareText);
-      hud.showToast('Copied Run Card to clipboard! ✦', 'success');
+      hudController.showToast('Copied Run Card to clipboard! ✦', 'success');
     } else {
-      hud.showToast('Clipboard unavailable in this context.', 'info');
+      hudController.showToast('Clipboard unavailable in this context.', 'info');
     }
   } catch {
-    hud.showToast('Unable to access clipboard.', 'info');
+    hudController.showToast('Unable to access clipboard.', 'info');
   }
 });
 document.getElementById('btn-res-checkpoint').addEventListener('click', () => {

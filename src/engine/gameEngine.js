@@ -712,9 +712,6 @@ export class GameEngine {
       this.activeHint.timer = Math.max(0, this.activeHint.timer - dt);
       if (this.activeHint.timer === 0) {
         this.activeHint = null;
-        const nextStageCfg = this.level.config.stages[cp.stageIndex];
-        this.stageTransitionTimer = 1.8;
-        this.stageTransitionTitle = `${nextStageCfg.name} • ${nextStageCfg.bpm} BPM`;
         this.emitHud();
       }
     }

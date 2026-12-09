@@ -540,6 +540,7 @@ body {
 /* Bottom Beat Bar & Pills */
 .hud-bottom-bar {
   position: absolute;
+  z-index: 4;
   inset-block-end: 0.65rem;
   inset-inline: 0.85rem;
   display: flex;
@@ -610,6 +611,7 @@ body {
 }
 
 .mini-pill-btn {
+  pointer-events: auto;
   color: var(--gold);
   border-color: rgba(250, 204, 21, 0.45);
   cursor: pointer;
