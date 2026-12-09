@@ -33,8 +33,10 @@ export class HudController {
     this.elCombo = document.getElementById('hud-combo');
     this.elPlaybackBanner = document.getElementById('playback-banner');
     this.elPlaybackText = document.getElementById('playback-banner-text');
+    this.elScaleBar = document.getElementById('scale-ref-bar');
 
     this.lastSlotSignature = '';
+    this.lastScaleSignature = '';
   }
 
   update(hud) {
@@ -179,6 +181,35 @@ export class HudController {
         }
         this.elSlots.appendChild(li);
       });
+    }
+
+    // Build / update Low -> High Musical Scale Reference Bar
+    if (this.elScaleBar && Array.isArray(palette)) {
+      const sortedScale = [...new Set(palette)].sort(
+        (a, b) => (NOTE_DEFS[a]?.freq || 0) - (NOTE_DEFS[b]?.freq || 0)
+      );
+      const activePlayNote = isPlayback && hud.visualHints !== false ? hud.activePlaybackNote?.note : null;
+      const hintedNote = isCurrentHinted ? hud.sequence.steps[hud.currentStep]?.note : null;
+      const highlightNote = activePlayNote || hintedNote || null;
+      const scaleSig = `${hud.level.id}-${hud.stageIndex}-${sortedScale.join(',')}-${highlightNote}-${notation}-${hud.practiceMode}`;
+      if (scaleSig !== this.lastScaleSignature) {
+        this.lastScaleSignature = scaleSig;
+        this.elScaleBar.innerHTML = '';
+        sortedScale.forEach((noteId, idx) => {
+          const def = NOTE_DEFS[noteId];
+          if (!def) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'scale-chip';
+          btn.dataset.note = noteId;
+          btn.style.setProperty('--chip-color', def.color);
+          if (highlightNote === noteId) btn.classList.add('is-active');
+          const pitchTag = idx === 0 ? 'Low ' : idx === sortedScale.length - 1 ? 'High ' : '';
+          btn.textContent = `${def.glyph} ${formatNoteLabel(noteId, notation, palette)}`;
+          btn.title = `${pitchTag}${def.label} (${Math.round(def.freq)} Hz)`;
+          this.elScaleBar.appendChild(btn);
+        });
+      }
     }
   }
 }

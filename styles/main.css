@@ -420,6 +420,37 @@ body {
   color: #fef08a;
 }
 
+.scale-ref-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28rem;
+  margin-block-start: 0.28rem;
+}
+
+.scale-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.scale-chip.is-active {
+  transform: scale(1.12);
+  color: #ffffff;
+  border-color: var(--chip-color, var(--cyan));
+  background: rgba(34, 211, 238, 0.2);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--chip-color, var(--cyan)) 65%, transparent);
+}
+
 .btn-hint {
   border-color: rgba(250, 204, 21, 0.5);
 }
