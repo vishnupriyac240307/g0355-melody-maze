@@ -35,6 +35,7 @@ export class HudController {
     this.elPlaybackBanner = document.getElementById('playback-banner');
     this.elPlaybackText = document.getElementById('playback-banner-text');
     this.elScaleBar = document.getElementById('scale-ref-bar');
+    this.elToastStack = document.getElementById('toast-stack');
 
     this.lastSlotSignature = '';
     this.lastScaleSignature = '';
@@ -216,5 +217,20 @@ export class HudController {
         });
       }
     }
+  }
+
+  /** Display a brief floating toast notification (max 3 stacked). */
+  showToast(message, variant = 'info', durationMs = 2400) {
+    if (!this.elToastStack || !message) return;
+    while (this.elToastStack.children.length >= 3) {
+      this.elToastStack.firstElementChild?.remove();
+    }
+    const toast = document.createElement('div');
+    toast.className = `toast-item toast-${variant}`;
+    toast.textContent = message;
+    this.elToastStack.appendChild(toast);
+    window.setTimeout(() => {
+      toast.remove();
+    }, durationMs);
   }
 }

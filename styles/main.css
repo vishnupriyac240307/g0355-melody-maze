@@ -592,6 +592,53 @@ body {
   background: rgba(250, 204, 21, 0.15);
 }
 
+/* Toast Notification Stack */
+.toast-stack {
+  position: fixed;
+  inset-block-end: 1.2rem;
+  inset-inline-end: 1.2rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  pointer-events: none;
+  max-inline-size: min(320px, 86vw);
+}
+
+.toast-item {
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(12, 16, 40, 0.92);
+  border: 1.5px solid var(--cyan);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(10px);
+  animation: toastSlideIn 0.22s ease forwards;
+}
+
+.toast-item.toast-gold {
+  border-color: var(--gold);
+  color: #fef08a;
+}
+
+.toast-item.toast-success {
+  border-color: var(--emerald);
+  color: #a7f3d0;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* Guided Tutorial Banner */
 .tutorial-coach {
   position: absolute;

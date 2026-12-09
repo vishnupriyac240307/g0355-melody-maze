@@ -580,10 +580,13 @@ function updateSetting(patch) {
   if ('notationMode' in patch) {
     game.notationMode = saveData.settings.notationMode || 'pitch';
     game.emitHud();
+    hud.showToast(`Notation: ${game.notationMode}`, 'info');
   }
   if ('uiTheme' in patch) {
     game.uiTheme = saveData.settings.uiTheme || 'astral';
     game.emitHud();
+    const themeLabel = UI_THEMES[game.uiTheme]?.name || game.uiTheme;
+    hud.showToast(`Theme: ${themeLabel}`, 'gold');
   }
   persistSaveData(saveData);
   syncSettingsUI();
@@ -683,6 +686,7 @@ document.getElementById('btn-speed-toggle').addEventListener('click', () => {
   audio.ensureContext();
   const nextSpeed = game.togglePlaybackSpeed();
   updateSetting({ playbackSpeed: nextSpeed });
+  hud.showToast(`Playback Speed: ${nextSpeed}×`, 'info');
 });
 
 document.getElementById('btn-replay-seq').addEventListener('click', () => {
@@ -696,10 +700,13 @@ document.getElementById('btn-hint').addEventListener('click', () => {
 
 document.getElementById('btn-fragment-radar')?.addEventListener('click', () => {
   game.triggerFragmentRadar();
+  hud.showToast('Fragment Sonar Pinged ♪', 'gold', 1800);
 });
 
 document.getElementById('btn-last-clue')?.addEventListener('click', () => {
-  game.recallLastClue();
+  if (game.recallLastClue()) {
+    hud.showToast('Re-opened Last Clue 📜', 'gold', 1800);
+  }
 });
 
 document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
