@@ -463,6 +463,24 @@ body {
   background: rgba(56, 189, 248, 0.16);
 }
 
+.hud-progress-track {
+  inline-size: min(360px, 100%);
+  block-size: 4px;
+  margin: 0.3rem auto 0;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  block-size: 100%;
+  inline-size: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--violet), var(--cyan), var(--emerald));
+  box-shadow: 0 0 8px var(--cyan);
+  transition: inline-size 0.28s ease;
+}
+
 .btn-hint {
   border-color: rgba(250, 204, 21, 0.5);
 }

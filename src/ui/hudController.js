@@ -30,6 +30,8 @@ export class HudController {
     this.btnLastClue = document.getElementById('btn-last-clue');
     this.elBeatCursor = document.getElementById('hud-beat-cursor');
     this.elFragments = document.getElementById('hud-fragments');
+    this.elGatesCount = document.getElementById('hud-gates-count');
+    this.elProgressFill = document.getElementById('hud-progress-fill');
     this.elConduits = document.getElementById('hud-conduits');
     this.elCombo = document.getElementById('hud-combo');
     this.elPlaybackBanner = document.getElementById('playback-banner');
@@ -55,6 +57,13 @@ export class HudController {
     this.elAccuracy.textContent = `${hud.accuracy}%`;
     this.elScore.textContent = hud.score.toLocaleString();
     this.elFragments.textContent = `Fragments: ${hud.fragmentsCollected}/${hud.totalFragments}`;
+    if (this.elGatesCount && hud.totalGates > 0) {
+      this.elGatesCount.textContent = `Gates: ${hud.gatesOpened}/${hud.totalGates}`;
+    }
+    if (this.elProgressFill && hud.totalGates > 0) {
+      const pct = Math.min(100, Math.round((hud.gatesOpened / hud.totalGates) * 100));
+      this.elProgressFill.style.inlineSize = `${pct}%`;
+    }
     const mult = 1 + Math.min(4, Math.floor(Math.max(0, hud.combo - 1) / 2)) * 0.25;
     this.elCombo.classList.toggle('combo-hot', mult >= 1.5 && mult < 2);
     this.elCombo.classList.toggle('combo-max', mult >= 2);

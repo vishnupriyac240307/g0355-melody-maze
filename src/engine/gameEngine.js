@@ -1393,6 +1393,8 @@ export class GameEngine {
       accuracy: this.getRhythmAccuracy(),
       fragmentsCollected: this.fragmentsCollected,
       totalFragments: this.level.fragments.length,
+      gatesOpened: this.level.gates.filter((g) => g.open).length,
+      totalGates: this.level.gates.length,
       conduitsDone: this.level.conduits.filter((c) => c.activated).length,
       totalConduits: this.level.conduits.length,
       beatPhase: this.beatPhase,
