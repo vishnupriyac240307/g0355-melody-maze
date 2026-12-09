@@ -620,15 +620,41 @@ export class MazeRenderer {
       ctx.fill();
       ctx.stroke();
 
-      // Shrinking Rhythm Beat Ring on active pads (especially helpful in Level 3 & 4)
-      if (!pad.solved && isCurrentStep) {
-        const ringRadius = 11 + (1 - beatPhase) * 14;
-        ctx.strokeStyle = pad.color;
-        ctx.globalAlpha = strict ? 0.85 : 0.45;
-        ctx.lineWidth = strict ? 2.2 : 1.3;
+      // Shrinking Rhythm Beat Ring + Sweet-Spot "NOW!" Guide on active pads
+      if (!pad.solved && isCurrentStep && !pad.eliminatedByClue) {
+        const phaseVal = pad.rhythm === 'fast' ? (beatPhase * 2) % 1 : beatPhase;
+        const beatDist = Math.min(phaseVal, 1 - phaseVal);
+        const inSweetSpot = strict && pad.rhythm !== 'hold' && beatDist <= 0.16;
+
+        const ringRadius = 11 + (1 - phaseVal) * 14;
+        ctx.strokeStyle = inSweetSpot ? '#fde047' : pad.color;
+        ctx.globalAlpha = inSweetSpot ? 0.98 : strict ? 0.85 : 0.45;
+        ctx.lineWidth = inSweetSpot ? 3.0 : strict ? 2.2 : 1.3;
         ctx.beginPath();
         ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
         ctx.stroke();
+
+        if (inSweetSpot) {
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#090d1f';
+          ctx.beginPath();
+          ctx.roundRect(cx - 16, cy - 29, 32, 12, 4);
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 8px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('NOW!', cx, cy - 23);
+        }
         ctx.globalAlpha = 1;
       }
 
