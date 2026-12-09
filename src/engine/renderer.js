@@ -432,15 +432,17 @@ export class MazeRenderer {
       ctx.setLineDash([]);
     }
 
-    // Pulsing golden beacon at target tile
-    const tx = (hint.targetX + 0.5) * TILE_SIZE;
-    const ty = (hint.targetY + 0.5) * TILE_SIZE;
-    const pulseR = 20 + Math.sin(time * 6) * 5;
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(tx, ty, pulseR, 0, Math.PI * 2);
-    ctx.stroke();
+    // Pulsing golden beacon at target tile (Tier 2 or non-pad objective)
+    if (hint.tier !== 1) {
+      const tx = (hint.targetX + 0.5) * TILE_SIZE;
+      const ty = (hint.targetY + 0.5) * TILE_SIZE;
+      const pulseR = 20 + Math.sin(time * 6) * 5;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(tx, ty, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }

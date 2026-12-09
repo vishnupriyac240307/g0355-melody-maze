@@ -47,6 +47,7 @@ export class GameEngine {
     this.hintsLeft = Infinity;
     this.hintsUsed = 0;
     this.activeHint = null;
+    this.softCluedSteps = new Set();
     this.revealedHintSteps = new Set();
     this.attemptsLeft = 6;
     this.practiceMode = false;
@@ -151,6 +152,7 @@ export class GameEngine {
     this.hintsLeft = this.practiceMode ? Infinity : (cfg.hintsPerStage ?? 2);
     this.hintsUsed = 0;
     this.activeHint = null;
+    this.softCluedSteps = new Set();
     this.revealedHintSteps = new Set();
     this.attemptsLeft = this.practiceMode ? Infinity : cfg.maxAttempts;
     this.mistakes = 0;
@@ -327,18 +329,22 @@ export class GameEngine {
     if (!this.level || this.state !== GAME_STATES.PLAYING) return;
     this.audio.ensureContext();
 
-    if (this.hintsLeft <= 0) {
+    const stageCfg = this.level.config.stages[this.currentStage];
+    const seq = this.level.stageSequences[this.currentStage];
+    const pt = this.player.getTile();
+    const stepKey = `${this.currentStage}-${this.currentStep}`;
+    const isEscalate = this.currentStep < seq.steps.length && this.softCluedSteps.has(stepKey);
+
+    if (!isEscalate && this.hintsLeft <= 0) {
       this.spawnFloatingText(this.player.x, this.player.y - 0.8, 'No Hints Left This Stage!', '#fb7185');
       this.onAnnounce?.('No hints remaining for this stage.');
       return;
     }
 
-    if (Number.isFinite(this.hintsLeft)) this.hintsLeft--;
-    this.hintsUsed++;
-
-    const stageCfg = this.level.config.stages[this.currentStage];
-    const seq = this.level.stageSequences[this.currentStage];
-    const pt = this.player.getTile();
+    if (!isEscalate) {
+      if (!this.practiceMode && Number.isFinite(this.hintsLeft)) this.hintsLeft--;
+      this.hintsUsed++;
+    }
 
     const formatCompass = (tx, ty) => {
       const dx = tx - pt.x;
@@ -356,10 +362,7 @@ export class GameEngine {
         (p) => p.stage === this.currentStage && p.step === this.currentStep && p.isWinner
       );
       if (winPad) {
-        this.revealedHintSteps.add(`${this.currentStage}-${this.currentStep}`);
         this.audio.playNoteNow(winPad.note, this.level.config.timbre, 0.55, 0.42);
-        this.spawnNoteBurst(winPad.x + 0.5, winPad.y + 0.5, '#facc15', 10);
-
         const prevStep = this.currentStep > 0 ? seq.steps[this.currentStep - 1] : null;
         let contour = '';
         if (prevStep) {
@@ -376,6 +379,29 @@ export class GameEngine {
               : '';
 
         const dir = formatCompass(winPad.x, winPad.y);
+        const stageTip = stageCfg.clue ? ` Tip: ${stageCfg.clue}` : '';
+
+        if (!isEscalate) {
+          // Tier 1: Soft Musical & Directional Clue
+          this.softCluedSteps.add(stepKey);
+          const text = `Soft Clue ${this.currentStep + 1}/${seq.steps.length}: Listen to pitch${contour} — Head ${dir}${rhythmTip}.${stageTip} (Press H again to reveal exact path)`;
+          this.activeHint = {
+            tier: 1,
+            text,
+            targetX: winPad.x,
+            targetY: winPad.y,
+            path: [],
+            timer: 7.0,
+            maxTimer: 7.0,
+          };
+          this.onAnnounce?.(text);
+          this.emitHud();
+          return;
+        }
+
+        // Tier 2: Exact Note + Full Golden A* Path Reveal
+        this.revealedHintSteps.add(stepKey);
+        this.spawnNoteBurst(winPad.x + 0.5, winPad.y + 0.5, '#facc15', 10);
         const path = findGridPath(
           this.level.width,
           this.level.height,
@@ -385,17 +411,16 @@ export class GameEngine {
           winPad.x,
           winPad.y
         );
-
-        const stageTip = stageCfg.clue ? ` Tip: ${stageCfg.clue}` : '';
         const noteDisplay = formatNoteLabel(winPad.note, this.notationMode, seq.palette);
-        const text = `Clue ${this.currentStep + 1}/${seq.steps.length}: Play ${winPad.glyph} ${noteDisplay}${contour} — Head ${dir}${rhythmTip}.${stageTip}`;
+        const text = `Exact Clue ${this.currentStep + 1}/${seq.steps.length}: Step on ${winPad.glyph} ${noteDisplay}${contour} (${dir})${rhythmTip}.`;
         this.activeHint = {
+          tier: 2,
           text,
           targetX: winPad.x,
           targetY: winPad.y,
           path: path || [],
-          timer: 7.0,
-          maxTimer: 7.0,
+          timer: 7.5,
+          maxTimer: 7.5,
         };
         this.onAnnounce?.(text);
         this.emitHud();
