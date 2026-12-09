@@ -264,6 +264,23 @@ export class MazeRenderer {
       ctx.fill();
     }
 
+    // Subtle 5-line musical staff watermark drifting softly in sky
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
+    ctx.lineWidth = 1;
+    const staffTop = this.viewH * 0.42;
+    for (let line = 0; line < 5; line++) {
+      const y = staffTop + line * 14 + Math.sin(beatPhase * Math.PI * 2 + line * 0.3) * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.viewW, y);
+      ctx.stroke();
+    }
+    ctx.font = '72px Georgia, serif';
+    ctx.fillStyle = 'rgba(196, 181, 253, 0.05)';
+    ctx.fillText('𝄞', 28, staffTop + 48);
+    ctx.restore();
+
     // Floating background musical glyphs
     if (!reducedMotion) {
       ctx.save();
