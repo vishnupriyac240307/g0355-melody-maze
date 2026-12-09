@@ -80,6 +80,7 @@ export class GameEngine {
     this.victoryAnimTimer = 0;
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
+    this.fragmentRadarTarget = null;
 
     this.particles = [];
     this.floatingTexts = [];
@@ -169,11 +170,13 @@ export class GameEngine {
     this.victoryAnimTimer = 0;
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
+    this.fragmentRadarTarget = null;
     this.particles = [];
     this.floatingTexts = [];
     this.playbackRipples = [];
     this.stageTransitionTimer = 1.6;
     this.stageTransitionTitle = `${cfg.stages[0].name} • ${cfg.stages[0].bpm} BPM`;
+    this.fragmentRadarTarget = null;
     this.playElapsedSec = 0;
     this.beatPhase = 0;
     this.lastBeatNumber = -1;
@@ -473,6 +476,47 @@ export class GameEngine {
     this.emitHud();
   }
 
+  triggerFragmentRadar() {
+    if (!this.level || this.state !== GAME_STATES.PLAYING) return;
+    this.audio.ensureContext();
+    const uncollected = this.level.fragments.filter((f) => !f.collected);
+    if (uncollected.length === 0) {
+      this.spawnFloatingText(this.player.x, this.player.y - 0.8, 'All Fragments Collected! ✦', '#34d399');
+      this.onAnnounce?.('All sound fragments in this realm have already been collected.');
+      return;
+    }
+
+    let nearest = uncollected[0];
+    let bestDist = Infinity;
+    for (const f of uncollected) {
+      const d = Math.hypot(f.x + 0.5 - this.player.x, f.y + 0.5 - this.player.y);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = f;
+      }
+    }
+
+    const dx = nearest.x + 0.5 - this.player.x;
+    const dy = nearest.y + 0.5 - this.player.y;
+    const dirs = [];
+    if (dy < -0.8) dirs.push('North');
+    else if (dy > 0.8) dirs.push('South');
+    if (dx > 0.8) dirs.push('East');
+    else if (dx < -0.8) dirs.push('West');
+    const dirLabel = dirs.length > 0 ? dirs.join('-') : 'Nearby';
+    const tileDist = Math.max(1, Math.round(bestDist));
+
+    this.fragmentRadarTarget = {
+      x: nearest.x,
+      y: nearest.y,
+      timer: 4.5,
+      maxTimer: 4.5,
+    };
+    this.audio.playNoteNow('A5', 'bell', 0.25, 0.24);
+    this.spawnFloatingText(this.player.x, this.player.y - 0.85, `♪ Fragment ${tileDist}t ${dirLabel}`, '#facc15');
+    this.onAnnounce?.(`Fragment radar ping: ${tileDist} tiles ${dirLabel}.`);
+  }
+
   triggerResonateAction() {
     if (!this.level || this.state !== GAME_STATES.PLAYING) return;
     const t = this.player.getTile();
@@ -617,6 +661,13 @@ export class GameEngine {
       this.stageTransitionTimer = Math.max(0, this.stageTransitionTimer - dt);
     }
 
+    if (this.fragmentRadarTarget) {
+      this.fragmentRadarTarget.timer = Math.max(0, this.fragmentRadarTarget.timer - dt);
+      if (this.fragmentRadarTarget.timer === 0) {
+        this.fragmentRadarTarget = null;
+      }
+    }
+
     if (this.activeHint && this.state === GAME_STATES.PLAYING) {
       this.activeHint.timer = Math.max(0, this.activeHint.timer - dt);
       if (this.activeHint.timer === 0) {
@@ -665,6 +716,7 @@ export class GameEngine {
         this.victoryAnimTimer = 0;
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
+    this.fragmentRadarTarget = null;
         this.finishLevelCompletion(true);
       }
       return;

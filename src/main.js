@@ -694,6 +694,10 @@ document.getElementById('btn-hint').addEventListener('click', () => {
   game.requestHint();
 });
 
+document.getElementById('btn-fragment-radar')?.addEventListener('click', () => {
+  game.triggerFragmentRadar();
+});
+
 document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
   game.dismissHint();
 });
@@ -780,6 +784,11 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH') {
     e.preventDefault();
     game.requestHint();
+    return;
+  }
+  if (e.code === 'KeyF') {
+    e.preventDefault();
+    game.triggerFragmentRadar();
     return;
   }
 

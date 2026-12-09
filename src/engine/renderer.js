@@ -161,6 +161,11 @@ export class MazeRenderer {
       this.drawHintTrail(ctx, player, game.activeHint, time);
     }
 
+    // 4b2. Fragment Finder Radar Sonar
+    if (game.fragmentRadarTarget && game.fragmentRadarTarget.timer > 0) {
+      this.drawFragmentRadar(ctx, player, game.fragmentRadarTarget, time);
+    }
+
     // 4c. Beat-Snap Poised Target Ring
     if (game.pendingBeatSnap?.pad) {
       const sp = game.pendingBeatSnap.pad;
@@ -476,6 +481,47 @@ export class MazeRenderer {
       ctx.fillText(`${tileDist}t`, px + Math.cos(angle) * (orbitR + 13), py + Math.sin(angle) * (orbitR + 13));
     }
 
+    ctx.restore();
+  }
+
+  drawFragmentRadar(ctx, player, radar, time) {
+    const fade = Math.min(1, radar.timer / 0.8);
+    const fx = (radar.x + 0.5) * TILE_SIZE;
+    const fy = (radar.y + 0.5) * TILE_SIZE;
+    const px = player.x * TILE_SIZE;
+    const py = player.y * TILE_SIZE;
+
+    ctx.save();
+    ctx.globalAlpha = 0.85 * fade;
+
+    // Expanding concentric sonar rings at nearest uncollected fragment
+    for (let i = 0; i < 2; i++) {
+      const wave = (time * 1.4 + i * 0.5) % 1;
+      const r = 10 + wave * 42;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2 * (1 - wave);
+      ctx.beginPath();
+      ctx.arc(fx, fy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Dotted sonar bearing ray + badge around Explorer
+    const angle = Math.atan2(fy - py, fx - px);
+    const tileDist = Math.max(1, Math.round(Math.hypot(fx - px, fy - py) / TILE_SIZE));
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(px + Math.cos(angle) * 20, py + Math.sin(angle) * 20);
+    ctx.lineTo(px + Math.cos(angle) * Math.min(90, tileDist * TILE_SIZE), py + Math.sin(angle) * Math.min(90, tileDist * TILE_SIZE));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`♪ ${tileDist}t`, px + Math.cos(angle) * 38, py + Math.sin(angle) * 38);
     ctx.restore();
   }
 
