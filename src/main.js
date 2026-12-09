@@ -714,6 +714,21 @@ document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
   game.dismissHint();
 });
 
+document.getElementById('scale-ref-bar')?.addEventListener('click', (e) => {
+  const chip = e.target.closest('.scale-chip[data-note]');
+  if (!chip || !game.level) return;
+  const noteId = chip.dataset.note;
+  if (!game.practiceMode) {
+    hud.showToast('Enable Practice Mode to audition notes by ear.', 'info', 2200);
+    return;
+  }
+  audio.ensureContext();
+  audio.playNoteNow(noteId, game.level.config.timbre, 0.5, 0.36);
+  chip.classList.add('is-active');
+  window.setTimeout(() => chip.classList.remove('is-active'), 420);
+  hud.showToast(`Audition: ${chip.textContent}`, 'info', 1400);
+});
+
 document.getElementById('btn-pause').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-shortcuts')?.addEventListener('click', () => {
   if (dialogShortcuts?.open) dialogShortcuts.close();

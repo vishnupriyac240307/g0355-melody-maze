@@ -451,6 +451,18 @@ body {
   box-shadow: 0 0 10px color-mix(in srgb, var(--chip-color, var(--cyan)) 65%, transparent);
 }
 
+.scale-chip.is-clickable {
+  cursor: pointer;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.scale-chip.is-clickable:hover {
+  transform: translateY(-1px) scale(1.06);
+  color: #ffffff;
+  border-color: var(--chip-color, var(--cyan));
+  background: rgba(56, 189, 248, 0.16);
+}
+
 .btn-hint {
   border-color: rgba(250, 204, 21, 0.5);
 }

@@ -210,9 +210,13 @@ export class HudController {
           btn.dataset.note = noteId;
           btn.style.setProperty('--chip-color', def.color);
           if (highlightNote === noteId) btn.classList.add('is-active');
+          if (hud.practiceMode) btn.classList.add('is-clickable');
           const pitchTag = idx === 0 ? 'Low ' : idx === sortedScale.length - 1 ? 'High ' : '';
-          btn.textContent = `${def.glyph} ${formatNoteLabel(noteId, notation, palette)}`;
-          btn.title = `${pitchTag}${def.label} (${Math.round(def.freq)} Hz)`;
+          const noteLabel = formatNoteLabel(noteId, notation, palette);
+          btn.textContent = `${def.glyph} ${noteLabel}`;
+          btn.title = hud.practiceMode
+            ? `Click to audition ${pitchTag}${noteLabel} (${Math.round(def.freq)} Hz)`
+            : `${pitchTag}${noteLabel} (${Math.round(def.freq)} Hz) — Audition in Practice Mode`;
           this.elScaleBar.appendChild(btn);
         });
       }
