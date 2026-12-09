@@ -19,6 +19,7 @@ export function createDefaultSettings() {
     latencyOffsetMs: 0,
     notationMode: 'pitch',
     canvasZoom: 1,
+    uiTheme: 'astral',
     showTouchControls: false,
   };
 }
