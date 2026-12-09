@@ -27,6 +27,7 @@ export class HudController {
     this.elModePill = document.getElementById('hud-mode-pill');
     this.elHintBanner = document.getElementById('hint-banner');
     this.elHintText = document.getElementById('hint-banner-text');
+    this.btnLastClue = document.getElementById('btn-last-clue');
     this.elBeatCursor = document.getElementById('hud-beat-cursor');
     this.elFragments = document.getElementById('hud-fragments');
     this.elConduits = document.getElementById('hud-conduits');
@@ -85,6 +86,10 @@ export class HudController {
 
     this.elHintsLeft.textContent = Number.isFinite(hud.hintsLeft) ? String(hud.hintsLeft) : '∞';
     this.btnHint.disabled = hud.state !== GAME_STATES.PLAYING || hud.hintsLeft <= 0;
+
+    if (this.btnLastClue) {
+      this.btnLastClue.hidden = !hud.hasClueHistory;
+    }
 
     if (hud.activeHint && hud.activeHint.timer > 0 && hud.state === GAME_STATES.PLAYING) {
       this.elHintBanner.hidden = false;

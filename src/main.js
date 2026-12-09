@@ -698,6 +698,10 @@ document.getElementById('btn-fragment-radar')?.addEventListener('click', () => {
   game.triggerFragmentRadar();
 });
 
+document.getElementById('btn-last-clue')?.addEventListener('click', () => {
+  game.recallLastClue();
+});
+
 document.getElementById('btn-hint-dismiss').addEventListener('click', () => {
   game.dismissHint();
 });
@@ -789,6 +793,11 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF') {
     e.preventDefault();
     game.triggerFragmentRadar();
+    return;
+  }
+  if (e.code === 'KeyL') {
+    e.preventDefault();
+    game.recallLastClue();
     return;
   }
 

@@ -49,6 +49,7 @@ export class GameEngine {
     this.activeHint = null;
     this.softCluedSteps = new Set();
     this.revealedHintSteps = new Set();
+    this.clueHistory = [];
     this.attemptsLeft = 6;
     this.practiceMode = false;
     this.playbackSpeed = 1;
@@ -81,6 +82,7 @@ export class GameEngine {
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
     this.fragmentRadarTarget = null;
+    this.clueHistory = [];
 
     this.particles = [];
     this.floatingTexts = [];
@@ -155,6 +157,7 @@ export class GameEngine {
     this.activeHint = null;
     this.softCluedSteps = new Set();
     this.revealedHintSteps = new Set();
+    this.clueHistory = [];
     this.attemptsLeft = this.practiceMode ? Infinity : cfg.maxAttempts;
     this.mistakes = 0;
     this.stageMistakes = 0;
@@ -171,6 +174,7 @@ export class GameEngine {
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
     this.fragmentRadarTarget = null;
+    this.clueHistory = [];
     this.particles = [];
     this.floatingTexts = [];
     this.playbackRipples = [];
@@ -406,6 +410,7 @@ export class GameEngine {
             timer: 7.0,
             maxTimer: 7.0,
           };
+          this.recordClue(this.activeHint);
           this.onAnnounce?.(text);
           this.emitHud();
           return;
@@ -434,6 +439,7 @@ export class GameEngine {
           timer: 7.5,
           maxTimer: 7.5,
         };
+        this.recordClue(this.activeHint);
         this.onAnnounce?.(text);
         this.emitHud();
         return;
@@ -470,10 +476,44 @@ export class GameEngine {
       timer: 6.5,
       maxTimer: 6.5,
     };
+    this.recordClue(this.activeHint);
     this.audio.playFragmentPickup();
     this.spawnNoteBurst(target.x + 0.5, target.y + 0.5, '#facc15', 10);
     this.onAnnounce?.(text);
     this.emitHud();
+  }
+
+  /** Store generated clue in stage history for free re-reading later. */
+  recordClue(clue) {
+    if (!clue?.text) return;
+    const latest = this.clueHistory[this.clueHistory.length - 1];
+    if (latest?.text === clue.text) return;
+    this.clueHistory.push({
+      tier: clue.tier || 1,
+      text: clue.text,
+      targetX: clue.targetX,
+      targetY: clue.targetY,
+      path: clue.path || [],
+    });
+  }
+
+  /** Re-open the most recent clue from this stage without spending a Hint. */
+  recallLastClue() {
+    if (!this.level || this.state !== GAME_STATES.PLAYING) return false;
+    if (this.clueHistory.length === 0) {
+      this.spawnFloatingText(this.player.x, this.player.y - 0.8, 'No clues unlocked yet (Press H)', '#94a3b8');
+      this.onAnnounce?.('No clues unlocked in this stage yet. Press H for a hint.');
+      return false;
+    }
+    const last = this.clueHistory[this.clueHistory.length - 1];
+    this.activeHint = {
+      ...last,
+      timer: 6.5,
+      maxTimer: 6.5,
+    };
+    this.onAnnounce?.(`Re-opened last clue: ${last.text}`);
+    this.emitHud();
+    return true;
   }
 
   triggerFragmentRadar() {
@@ -717,6 +757,7 @@ export class GameEngine {
     this.stageTransitionTimer = 0;
     this.stageTransitionTitle = '';
     this.fragmentRadarTarget = null;
+    this.clueHistory = [];
         this.finishLevelCompletion(true);
       }
       return;
@@ -927,6 +968,7 @@ export class GameEngine {
         this.replaysLeft = this.practiceMode ? Infinity : this.level.config.replaysPerStage;
         this.hintsLeft = this.practiceMode ? Infinity : (this.level.config.hintsPerStage ?? 2);
         this.activeHint = null;
+        this.clueHistory = [];
         const nextStageCfg = this.level.config.stages[cp.stageIndex];
         this.stageTransitionTimer = 1.8;
         this.stageTransitionTitle = `${nextStageCfg.name} • ${nextStageCfg.bpm} BPM`;
@@ -1316,6 +1358,7 @@ export class GameEngine {
       replaysLeft: this.replaysLeft,
       hintsLeft: this.hintsLeft,
       activeHint: this.activeHint,
+      hasClueHistory: this.clueHistory.length > 0,
       revealedHintSteps: this.revealedHintSteps,
       playbackSpeed: this.playbackSpeed,
       practiceMode: this.practiceMode,
