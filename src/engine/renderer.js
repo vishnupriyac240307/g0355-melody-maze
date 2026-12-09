@@ -444,6 +444,38 @@ export class MazeRenderer {
       ctx.stroke();
     }
 
+    // Orbiting directional compass arrow + tile distance meter around Explorer
+    const dx = hint.targetX + 0.5 - player.x;
+    const dy = hint.targetY + 0.5 - player.y;
+    const tileDist = Math.round(Math.hypot(dx, dy));
+    if (tileDist >= 1) {
+      const angle = Math.atan2(dy, dx);
+      const px = player.x * TILE_SIZE;
+      const py = player.y * TILE_SIZE;
+      const orbitR = 28 + Math.sin(time * 5) * 2;
+      const ax = px + Math.cos(angle) * orbitR;
+      const ay = py + Math.sin(angle) * orbitR;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(-5, -5);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(-5, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`${tileDist}t`, px + Math.cos(angle) * (orbitR + 13), py + Math.sin(angle) * (orbitR + 13));
+    }
+
     ctx.restore();
   }
 
