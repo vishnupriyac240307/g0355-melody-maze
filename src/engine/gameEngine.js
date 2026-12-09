@@ -57,6 +57,7 @@ export class GameEngine {
     this.visualHints = true;
     this.notationMode = 'pitch';
     this.canvasZoom = 1;
+    this.uiTheme = 'astral';
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
     this.seedValue = 0;
@@ -136,6 +137,7 @@ export class GameEngine {
     this.reducedMotion = Boolean(opts.reducedMotion);
     this.visualHints = opts.visualHints !== undefined ? Boolean(opts.visualHints) : true;
     this.notationMode = opts.notationMode || 'pitch';
+    this.uiTheme = opts.uiTheme || this.uiTheme || 'astral';
     this.setZoom(opts.canvasZoom ?? this.canvasZoom ?? 1);
     this.pendingBeatSnap = null;
     this.lastCheckpointSnapshot = null;
@@ -1218,6 +1220,7 @@ export class GameEngine {
       visualHints: this.visualHints,
       notationMode: this.notationMode,
       canvasZoom: this.canvasZoom,
+      uiTheme: this.uiTheme,
       pendingBeatSnap: this.pendingBeatSnap,
       seedLabel: this.seedLabel,
       isDaily: this.isDailyRun,

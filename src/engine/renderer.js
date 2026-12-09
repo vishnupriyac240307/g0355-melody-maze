@@ -5,6 +5,7 @@
  */
 
 import { TILE_SIZE, TILES, PLAYER_ANIMS, formatNoteLabel } from '../core/constants.js';
+import { getThemeConfig } from '../core/themes.js';
 
 export class MazeRenderer {
   constructor(canvas) {
@@ -121,7 +122,8 @@ export class MazeRenderer {
     }
 
     // 1. Background sky, soundwaves, stars & floating notes
-    this.drawBackground(ctx, colors, level.config.theme, time, beatPhase, victoryAnimTimer, Boolean(game.reducedMotion));
+    const uiThemeCfg = getThemeConfig(game.uiTheme);
+    this.drawBackground(ctx, colors, level.config.theme, time, beatPhase, victoryAnimTimer, Boolean(game.reducedMotion), uiThemeCfg);
 
     ctx.save();
     ctx.scale(this.zoom, this.zoom);
@@ -204,7 +206,7 @@ export class MazeRenderer {
     this.drawMiniMap(ctx, level, player, game.currentStage);
   }
 
-  drawBackground(ctx, colors, theme, time, beatPhase, victoryTimer, reducedMotion = false) {
+  drawBackground(ctx, colors, theme, time, beatPhase, victoryTimer, reducedMotion = false, uiThemeCfg = null) {
     const grad = ctx.createLinearGradient(0, 0, 0, this.viewH);
     grad.addColorStop(0, colors.bgTop);
     grad.addColorStop(1, colors.bgBottom);
@@ -231,7 +233,10 @@ export class MazeRenderer {
     for (let wave = 0; wave < 2; wave++) {
       ctx.beginPath();
       const baseY = this.viewH * (wave === 0 ? 0.28 : 0.72);
-      ctx.strokeStyle = wave === 0 ? 'rgba(34, 211, 238, 0.09)' : 'rgba(236, 72, 153, 0.08)';
+      ctx.strokeStyle =
+        wave === 0
+          ? (uiThemeCfg?.ribbonA || 'rgba(34, 211, 238, 0.09)')
+          : (uiThemeCfg?.ribbonB || 'rgba(236, 72, 153, 0.08)');
       ctx.lineWidth = theme === 'labyrinth' ? 2.2 : 3.5;
       for (let x = 0; x <= this.viewW; x += 24) {
         const y =

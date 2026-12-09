@@ -6,7 +6,7 @@
 import { GAME_STATES } from './core/constants.js';
 import { AudioEngine } from './core/audioEngine.js';
 import { loadSaveData, persistSaveData, formatDuration } from './core/state.js';
-import { UI_THEMES, applyThemeToDocument } from './core/themes.js';
+import { UI_THEMES, applyThemeToDocument, getThemeConfig } from './core/themes.js';
 import { normalizeSeed, getDailySeedInfo, generateLevelSequences } from './core/sequenceGen.js';
 import { LEVEL_CONFIGS } from './levels/levelConfigs.js';
 import { GameEngine } from './engine/gameEngine.js';
@@ -133,15 +133,16 @@ function renderMenuBg(ts) {
 
     ctx.clearRect(0, 0, vw, vh);
 
+    const activeTheme = getThemeConfig(saveData.settings.uiTheme);
     // Soundwave ribbons
     for (let layer = 0; layer < 3; layer++) {
       ctx.beginPath();
       ctx.strokeStyle =
         layer === 0
-          ? 'rgba(34, 211, 238, 0.16)'
+          ? activeTheme.ribbonA
           : layer === 1
-            ? 'rgba(168, 85, 247, 0.16)'
-            : 'rgba(236, 72, 153, 0.12)';
+            ? activeTheme.ribbonB
+            : 'rgba(250, 204, 21, 0.12)';
       ctx.lineWidth = 2.5;
       const cy = vh * (0.3 + layer * 0.2);
       for (let x = 0; x <= vw; x += 20) {
@@ -150,6 +151,19 @@ function renderMenuBg(ts) {
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
+    }
+
+    // Horizon Equalizer Bars
+    if (!saveData.settings.reducedMotion) {
+      const bars = 36;
+      const barW = vw / bars;
+      for (let i = 0; i < bars; i++) {
+        const amp = 10 + 26 * Math.abs(Math.sin(t * 2.2 + i * 0.38) * Math.cos(t * 1.1 - i * 0.2));
+        ctx.fillStyle = i % 2 === 0 ? activeTheme.canvasAccent : activeTheme.canvasSecondary;
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(i * barW + 2, vh - amp, Math.max(2, barW - 5), amp);
+      }
+      ctx.globalAlpha = 1;
     }
 
     ctx.textAlign = 'center';
@@ -215,6 +229,7 @@ function launchLevel(levelNumber, customOpts = {}) {
     visualHints: saveData.settings.visualHints !== false,
     notationMode: saveData.settings.notationMode || 'pitch',
     canvasZoom: Number(saveData.settings.canvasZoom) || 1,
+    uiTheme: saveData.settings.uiTheme || 'astral',
   };
 
   game.startLevel(levelNumber, lastLaunchOptions);
@@ -551,6 +566,10 @@ function updateSetting(patch) {
   }
   if ('notationMode' in patch) {
     game.notationMode = saveData.settings.notationMode || 'pitch';
+    game.emitHud();
+  }
+  if ('uiTheme' in patch) {
+    game.uiTheme = saveData.settings.uiTheme || 'astral';
     game.emitHud();
   }
   persistSaveData(saveData);
